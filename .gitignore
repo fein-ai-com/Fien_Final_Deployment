@@ -1,0 +1,40 @@
+# ─── Secrets: never commit ───
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Private operational material (PEM keys, VPN profiles, IAM credentials, legal docs)
+.private/
+*.pem
+*.ppk
+*.ovpn
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+*credentials*.txt
+iam-*.txt
+
+# ─── Python ───
+__pycache__/
+*.py[cod]
+.venv/
+.venv-shared/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ─── Node / frontend ───
+node_modules/
+dist/
+*.tsbuildinfo
+
+# ─── OS / editor ───
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

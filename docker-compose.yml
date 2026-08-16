@@ -1,0 +1,238 @@
+# Generated full-stack orchestration. One Postgres (15 DBs), 15 services,
+# an nginx API gateway, and the frontend served by the gateway at :8080.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fein
+      POSTGRES_PASSWORD: fein
+      POSTGRES_DB: fein
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres-init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fein"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  identity:
+    build: ./identity-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      IDENTITY_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/identity
+      IDENTITY_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  consent:
+    build: ./consent-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CONSENT_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/consent
+      CONSENT_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  onboarding:
+    build: ./onboarding-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ONBOARDING_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/onboarding
+      ONBOARDING_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  market:
+    build: ./market-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MARKET_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/market
+      MARKET_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  demo:
+    build: ./demo-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DEMO_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/demo
+      DEMO_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  trading:
+    build: ./trading-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TRADING_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/trading
+      TRADING_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  funds:
+    build: ./funds-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FUNDS_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/funds
+      FUNDS_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  portfolio:
+    build: ./portfolio-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORTFOLIO_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/portfolio
+      PORTFOLIO_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  ai:
+    build: ./ai-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      AI_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/ai
+      AI_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  health:
+    build: ./health-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HEALTH_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/health
+      HEALTH_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  brain:
+    build: ./brain-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BRAIN_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/brain
+      BRAIN_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  admin:
+    build: ./admin-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMIN_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/admin
+      ADMIN_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  broker:
+    build: ./broker-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BROKER_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/broker
+      BROKER_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  notifications:
+    build: ./notifications-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NOTIFICATIONS_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/notifications
+      NOTIFICATIONS_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  profile:
+    build: ./profile-service
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PROFILE_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/profile
+      PROFILE_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+    restart: on-failure
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    depends_on:
+      - identity
+      - consent
+      - onboarding
+      - market
+      - demo
+      - trading
+      - funds
+      - portfolio
+      - ai
+      - health
+      - brain
+      - admin
+      - broker
+      - notifications
+      - profile
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
