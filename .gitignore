@@ -6,6 +6,10 @@
 
 # Private operational material (PEM keys, VPN profiles, IAM credentials, legal docs)
 .private/
+.SECRETS/
+**/.SECRETS/
+secrets/
+**/secrets/
 *.pem
 *.ppk
 *.ovpn
