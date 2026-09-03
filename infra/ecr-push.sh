@@ -32,7 +32,11 @@ TARGETS=("$@")
 run() { if [[ "$DRY_RUN" == "1" ]]; then echo "  [dry-run] $*"; else "$@"; fi; }
 
 echo "==> Resolving AWS account"
-ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+if [[ "$DRY_RUN" == "1" ]]; then
+  ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text 2>/dev/null || echo '<ACCOUNT_ID>')"
+else
+  ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+fi
 REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
 TAG="$(git rev-parse --short HEAD)"
 echo "    account=${ACCOUNT_ID} region=${AWS_REGION} tag=${TAG} platform=${PLATFORM}"
@@ -48,7 +52,7 @@ LIFECYCLE='{"rules":[
 echo "==> Ensuring ECR repositories exist"
 for svc in "${TARGETS[@]}"; do
   repo="${ECR_NAMESPACE}/${svc}"
-  if aws ecr describe-repositories --repository-names "$repo" --region "$AWS_REGION" >/dev/null 2>&1; then
+  if [[ "$DRY_RUN" != "1" ]] && aws ecr describe-repositories --repository-names "$repo" --region "$AWS_REGION" >/dev/null 2>&1; then
     echo "    exists:  $repo"
   else
     echo "    create:  $repo"
