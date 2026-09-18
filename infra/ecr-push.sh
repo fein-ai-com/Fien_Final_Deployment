@@ -13,6 +13,8 @@ ECR_NAMESPACE="${ECR_NAMESPACE:-fein}"
 # EC2 hosts are x86_64; this Mac is arm64. Always build for the target arch.
 PLATFORM="${PLATFORM:-linux/amd64}"
 DRY_RUN="${DRY_RUN:-0}"
+# Optional buildx builder name (e.g. BUILDER=colima). Empty = buildx default.
+BUILDER="${BUILDER:-}"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
@@ -30,6 +32,14 @@ TARGETS=("$@")
 [[ ${#TARGETS[@]} -eq 0 ]] && TARGETS=("${ALL[@]}")
 
 run() { if [[ "$DRY_RUN" == "1" ]]; then echo "  [dry-run] $*"; else "$@"; fi; }
+
+if docker buildx version >/dev/null 2>&1; then
+  HAVE_BUILDX=1
+else
+  HAVE_BUILDX=0
+  echo "==> docker buildx not found; falling back to 'docker build --platform' + 'docker push'"
+  echo "    (cross-arch builds run under qemu emulation and will be slower)"
+fi
 
 echo "==> Resolving AWS account"
 if [[ "$DRY_RUN" == "1" ]]; then
@@ -85,14 +95,24 @@ for svc in "${TARGETS[@]}"; do
     ctx="$svc"; dockerfile="${svc}/Dockerfile"
   fi
   echo "--- ${svc}  ->  ${uri}:${TAG}"
-  run docker buildx build \
-    --platform "$PLATFORM" \
-    --file "$dockerfile" \
-    --tag "${uri}:${TAG}" \
-    --tag "${uri}:latest" \
-    --provenance=false \
-    --push \
-    "$ctx"
+  if [[ "$HAVE_BUILDX" == "1" ]]; then
+    run docker buildx build \
+      ${BUILDER:+--builder "$BUILDER"} \
+      --platform "$PLATFORM" \
+      --file "$dockerfile" \
+      --tag "${uri}:${TAG}" \
+      --provenance=false \
+      --push \
+      "$ctx"
+  else
+    # No buildx: plain build (honours --platform via qemu) then push each tag.
+    run docker build \
+      --platform "$PLATFORM" \
+      --file "$dockerfile" \
+      --tag "${uri}:${TAG}" \
+      "$ctx"
+    run docker push "${uri}:${TAG}"
+  fi
 done
 
 echo "==> Done. Pushed tag ${TAG} for: ${TARGETS[*]}"
