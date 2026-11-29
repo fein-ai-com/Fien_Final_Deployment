@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { api, Notification } from "../lib/api";
-import { Card, Pill } from "../components/ui";
+import { Button, Card, Empty, PageHeader, Pill } from "../components/ui";
 
 const CAT_TONE: Record<string, string> = {
-  account: "green",
-  trade: "green",
+  account: "blue",
+  trade: "blue",
   funds: "green",
   security: "red",
   marketing: "amber",
@@ -34,56 +34,39 @@ export default function Notifications() {
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#5EEAD4] shadow-[0_0_8px_#5EEAD4]" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#5EEAD4]">Activity Feed</span>
-          </div>
-          <h1 className="mt-1 text-4xl text-white">Notifications</h1>
-          <p className="mt-0.5 text-xs text-[#8C95A5]">{unread} unread events awaiting review</p>
-        </div>
-        {unread > 0 && (
-          <button
-            onClick={markAll}
-            className="rounded-xl border border-white/10 bg-[#0D1016] px-3.5 py-2 text-xs font-medium text-[#C9CED8] transition hover:border-[#5EEAD4]/40 hover:text-white"
-          >
-            Mark all as read
-          </button>
-        )}
-      </header>
+      <PageHeader
+        title="Notifications"
+        subtitle={unread ? `${unread} unread` : "You're all caught up."}
+        action={unread > 0 && <Button variant="secondary" onClick={markAll}>Mark all as read</Button>}
+      />
 
-      <Card>
+      <Card flush>
         {items.length === 0 ? (
-          <div className="py-16 text-center text-sm text-[#8C95A5]">
-            <p>No notifications yet.</p>
-            <p className="mt-1 text-xs text-[#8C95A5]">
-              System alerts, transaction receipts, and margin notices appear here.
-            </p>
-          </div>
+          <Empty title="No notifications yet." hint="Account, trade and security updates will appear here." />
         ) : (
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-line">
             {items.map((n) => (
-              <li
-                key={n.id}
-                onClick={() => !n.read_at && markRead(n.id)}
-                className={`flex cursor-pointer items-start gap-3.5 py-3.5 transition px-2 rounded-xl ${
-                  n.read_at ? "opacity-50" : "hover:bg-white/[0.03]"
-                }`}
-              >
-                {!n.read_at && (
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#5EEAD4] shadow-[0_0_6px_#5EEAD4]" />
-                )}
-                <div className={`flex-1 ${n.read_at ? "pl-5" : ""}`}>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-white">{n.title}</span>
-                    <Pill tone={CAT_TONE[n.category] ?? "slate"}>{n.category}</Pill>
-                  </div>
-                  <p className="mt-0.5 text-sm text-[#C9CED8]">{n.body}</p>
-                  <p className="mt-1.5 text-[11px] text-[#8C95A5]">
-                    {new Date(n.created_at).toLocaleString()}
-                  </p>
-                </div>
+              <li key={n.id}>
+                <button
+                  onClick={() => !n.read_at && markRead(n.id)}
+                  disabled={!!n.read_at}
+                  className={`flex w-full items-start gap-3 px-5 py-4 text-left transition-colors ${
+                    n.read_at ? "cursor-default" : "hover:bg-surface"
+                  }`}
+                >
+                  <span
+                    className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-brand-solid"}`}
+                    aria-label={n.read_at ? undefined : "Unread"}
+                  />
+                  <span className="flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className={`text-sm ${n.read_at ? "text-muted" : "font-medium text-ink"}`}>{n.title}</span>
+                      <Pill tone={CAT_TONE[n.category] ?? "slate"}>{n.category}</Pill>
+                    </span>
+                    <span className="mt-0.5 block text-sm text-muted">{n.body}</span>
+                    <span className="mt-1 block text-xs text-subtle">{new Date(n.created_at).toLocaleString()}</span>
+                  </span>
+                </button>
               </li>
             ))}
           </ul>

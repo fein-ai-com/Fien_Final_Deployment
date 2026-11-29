@@ -13,7 +13,7 @@ import Notifications from "./pages/Notifications";
 
 function Protected({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="app-bg grid min-h-screen place-items-center text-[#8C95A5]">Loading…</div>;
+  if (loading) return <div className="grid min-h-screen place-items-center bg-card text-sm text-subtle">Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
   return <Layout>{children}</Layout>;
 }

@@ -1,34 +1,63 @@
 import { ReactNode } from "react";
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Card({
+  children,
+  className = "",
+  flush = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** No inner padding: for tables, lists and full-bleed headers. */
+  flush?: boolean;
+}) {
   return (
-    <div className={`rise fein-card p-5 shadow-lg shadow-black/40 ${className}`}>
+    <div className={`rounded border border-line bg-card ${flush ? "overflow-hidden" : "p-5"} ${className}`}>
       {children}
     </div>
   );
 }
+
+/** Section heading inside a card: title on the left, optional action on the right. */
+export function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
+  return (
+    <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-3">
+      <h2 className="text-base font-medium text-ink">{title}</h2>
+      {action}
+    </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-4 pb-2">
+      <div>
+        <h1 className="text-2xl font-normal text-ink">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      </div>
+      {action}
+    </header>
+  );
+}
+
+type Variant = "primary" | "secondary" | "outline" | "danger" | "sell";
 
 export function Button({
   children,
   variant = "primary",
   className = "",
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "outline" | "danger" }) {
-  const variants = {
-    primary:
-      "bg-[#5EEAD4] text-[#04211D] font-semibold hover:bg-[#8AF2E2] hover:shadow-[0_0_20px_rgba(94,234,212,0.4)] active:scale-[0.98]",
-    secondary:
-      "bg-[#121721] text-[#EEF0F4] border border-white/10 hover:bg-[#1A202B] hover:border-[#5EEAD4]/30 active:scale-[0.98]",
-    outline:
-      "border border-[#5EEAD4]/40 text-[#5EEAD4] hover:bg-[#5EEAD4]/10 active:scale-[0.98]",
-    danger:
-      "bg-[#F2736B]/15 text-[#F2736B] border border-[#F2736B]/30 hover:bg-[#F2736B]/25 active:scale-[0.98]",
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  const variants: Record<Variant, string> = {
+    primary: "bg-brand-solid text-white hover:bg-brand-solid-hover",
+    secondary: "border border-line-strong bg-card text-ink hover:border-subtle",
+    outline: "border border-brand bg-card text-brand hover:bg-brand-tint",
+    danger: "border border-loss bg-card text-loss hover:bg-loss-tint",
+    sell: "bg-loss text-white hover:brightness-95",
   };
-
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[3px] px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
     >
       {children}
     </button>
@@ -39,14 +68,14 @@ export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-xl border border-white/10 bg-[#0D1016]/90 px-3.5 py-2.5 text-sm text-[#EEF0F4] placeholder-neutral-500 outline-none transition focus:border-[#5EEAD4] focus:ring-2 focus:ring-[#5EEAD4]/25 ${props.className ?? ""}`}
+      className={`w-full rounded-[3px] border border-line-strong bg-card px-3 py-2.5 text-sm text-ink placeholder-subtle outline-none transition-colors focus:border-brand ${props.className ?? ""}`}
     />
   );
 }
 
-export function Label({ children }: { children: ReactNode }) {
+export function Label({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) {
   return (
-    <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#8C95A5]">
+    <label htmlFor={htmlFor} className="mb-1.5 block text-xs text-muted">
       {children}
     </label>
   );
@@ -56,39 +85,49 @@ export function Stat({
   label,
   value,
   sub,
-  accent,
+  tone,
 }: {
   label: string;
   value: string;
-  sub?: string;
-  accent?: string;
+  sub?: ReactNode;
+  tone?: "gain" | "loss";
 }) {
+  const color = tone === "gain" ? "text-gain" : tone === "loss" ? "text-loss" : "text-ink-strong";
   return (
-    <Card className="relative overflow-hidden group">
-      <div className="absolute -top-12 -right-12 h-24 w-24 rounded-full bg-[#5EEAD4]/5 blur-2xl group-hover:bg-[#5EEAD4]/10 transition-all pointer-events-none" />
-      <p className="text-xs font-medium uppercase tracking-wider text-[#8C95A5]">{label}</p>
-      <p className={`mt-2 text-2xl font-bold tracking-tight ${accent ?? "text-white"}`}>{value}</p>
-      {sub && <p className="mt-1 text-xs text-[#8C95A5]">{sub}</p>}
-    </Card>
+    <div>
+      <p className="text-xs text-subtle">{label}</p>
+      <p className={`tabular mt-1 text-[1.75rem] font-light leading-tight ${color}`}>{value}</p>
+      {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
+    </div>
   );
 }
 
 export function Pill({ children, tone = "default" }: { children: ReactNode; tone?: string }) {
   const tones: Record<string, string> = {
-    default: "bg-[#121721] text-[#C9CED8] border border-white/5",
-    slate: "bg-[#121721] text-[#C9CED8] border border-white/5",
-    green: "bg-[#5EEAD4]/15 text-[#5EEAD4] border border-[#5EEAD4]/30",
-    amber: "bg-[#D9C28F]/15 text-[#D9C28F] border border-[#D9C28F]/25",
-    red: "bg-[#F2736B]/15 text-[#F2736B] border border-[#F2736B]/25",
-    indigo: "bg-[#5EEAD4]/20 text-[#5EEAD4] border border-[#5EEAD4]/40 font-medium",
+    default: "bg-surface text-muted border-line",
+    slate: "bg-surface text-muted border-line",
+    blue: "bg-brand-tint text-brand border-brand/20",
+    indigo: "bg-brand-tint text-brand border-brand/20",
+    green: "bg-gain-tint text-gain border-gain/20",
+    amber: "bg-warn-tint text-warn border-warn/20",
+    red: "bg-loss-tint text-loss border-loss/20",
   };
-
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone] ?? tones.default}`}
+      className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 text-[11px] font-medium capitalize ${tones[tone] ?? tones.default}`}
     >
       {children}
     </span>
+  );
+}
+
+export function Empty({ title, hint, children }: { title: string; hint?: string; children?: ReactNode }) {
+  return (
+    <div className="py-12 text-center">
+      <p className="text-sm text-ink">{title}</p>
+      {hint && <p className="mx-auto mt-1 max-w-sm text-xs text-subtle">{hint}</p>}
+      {children}
+    </div>
   );
 }
 

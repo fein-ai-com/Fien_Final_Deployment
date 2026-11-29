@@ -1,90 +1,110 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { ReactNode } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { useAuth } from "../lib/auth";
-import { FeinLogo } from "./Logo";
+import { FeinWordmark } from "./Logo";
+import { ThemeToggle } from "../lib/theme";
 
 const NAV = [
-  { to: "/dashboard", label: "Dashboard", icon: "▦" },
-  { to: "/market", label: "Market", icon: "📈" },
-  { to: "/trade", label: "Demo Trade", icon: "⇄" },
-  { to: "/assistant", label: "AI Assistant", icon: "✦" },
-  { to: "/health", label: "Financial Health", icon: "❤" },
-  { to: "/notifications", label: "Notifications", icon: "🔔" },
-  { to: "/profile", label: "Profile", icon: "☰" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/market", label: "Market" },
+  { to: "/trade", label: "Demo trade" },
+  { to: "/assistant", label: "Assistant" },
+  { to: "/health", label: "Health" },
+  { to: "/notifications", label: "Notifications" },
 ];
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `whitespace-nowrap px-3 py-2 text-sm transition-colors ${
+    isActive ? "text-brand" : "text-muted hover:text-brand"
+  }`;
 
 export default function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const nav = useNavigate();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the account menu on outside click.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  const name = user?.full_name || user?.email || "Account";
 
   return (
-    <div className="app-bg min-h-screen text-[#EEF0F4]">
-      {/* Top bar for mobile / ambient header */}
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">
-        {/* Sidebar */}
-        <aside className="sticky top-6 hidden h-[calc(100vh-3rem)] w-64 shrink-0 flex-col rounded-2xl border border-white/10 bg-[#0D1016]/80 backdrop-blur-xl p-5 md:flex shadow-2xl shadow-black/60">
-          {/* Logo & Brand Header */}
-          <div className="mb-8 flex items-center gap-3 px-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#121721] border border-white/10 shadow-inner">
-              <FeinLogo className="h-6 w-auto drop-shadow-[0_0_8px_rgba(94,234,212,0.5)]" />
-            </div>
-            <div>
-              <p className="text-base font-bold tracking-tight text-white flex items-center">
-                <span className="font-display">fien<span className="text-[#5EEAD4]">.si</span></span>
-              </p>
-              <p className="text-[10px] font-medium tracking-widest text-[#8C95A5] uppercase">
-                Next-Gen Trading
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-page">
+      <header className="sticky top-0 z-20 border-b border-line bg-card">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 sm:px-6 md:h-14 md:flex-nowrap">
+          <Link to="/dashboard" aria-label="fien.si dashboard" className="flex h-14 shrink-0 items-center">
+            <FeinWordmark />
+          </Link>
 
-          {/* Navigation Links */}
-          <nav className="flex flex-1 flex-col gap-1.5">
+          {/* Phones: links wrap to their own scrollable row under the logo. */}
+          <nav
+            className="order-last -mx-4 flex w-[calc(100%+2rem)] items-center overflow-x-auto border-t border-line px-2 md:order-none md:mx-0 md:ml-auto md:w-auto md:border-0 md:px-0"
+            aria-label="Main"
+          >
             {NAV.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                end={n.to === "/"}
-                className={({ isActive }) =>
-                  `flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
-                    isActive
-                      ? "bg-[#5EEAD4]/15 text-[#5EEAD4] border border-[#5EEAD4]/30 shadow-[0_0_12px_rgba(94,234,212,0.12)]"
-                      : "text-[#8C95A5] hover:bg-white/5 hover:text-white"
-                  }`
-                }
-              >
-                <span className="w-5 text-center text-base">{n.icon}</span>
+              <NavLink key={n.to} to={n.to} className={linkClass}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
 
-          {/* User profile card */}
-          <div className="mt-4 rounded-xl border border-white/10 bg-[#090B10]/80 p-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#5EEAD4]/20 text-xs font-bold text-[#5EEAD4] border border-[#5EEAD4]/30">
-                {(user?.full_name || user?.email || "U")[0].toUpperCase()}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-white">{user?.full_name || user?.email}</p>
-                <p className="text-[10px] font-semibold tracking-wider uppercase text-[#5EEAD4]">{user?.role || "Trader"}</p>
-              </div>
-            </div>
-            <button
-              onClick={() => {
-                logout();
-                nav("/login");
-              }}
-              className="mt-3 w-full rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-[#8C95A5] transition hover:border-[#F2736B]/40 hover:bg-[#F2736B]/10 hover:text-[#F2736B]"
-            >
-              Sign out
-            </button>
-          </div>
-        </aside>
+          <ThemeToggle className="ml-auto shrink-0 md:ml-0" />
 
-        {/* Content */}
-        <main className="min-w-0 flex-1">{children}</main>
-      </div>
+          <div className="relative shrink-0 md:border-l md:border-line md:pl-4" ref={menuRef}>
+            <button
+              onClick={() => setOpen((o) => !o)}
+              aria-haspopup="menu"
+              aria-expanded={open}
+              className="flex items-center gap-2 text-sm text-muted hover:text-brand"
+            >
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-tint text-xs font-medium text-brand">
+                {name[0].toUpperCase()}
+              </span>
+              <span className="hidden max-w-[10rem] truncate md:inline">{name}</span>
+            </button>
+
+            {open && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-56 rounded border border-line bg-card py-1 shadow-[var(--menu-shadow)]"
+              >
+                <div className="border-b border-line px-4 py-3">
+                  <p className="truncate text-sm text-ink">{name}</p>
+                  <p className="truncate text-xs text-subtle">{user?.email}</p>
+                </div>
+                <Link
+                  role="menuitem"
+                  to="/profile"
+                  onClick={() => setOpen(false)}
+                  className="block px-4 py-2 text-sm text-ink hover:bg-surface"
+                >
+                  Profile & settings
+                </Link>
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    logout();
+                    nav("/login");
+                  }}
+                  className="block w-full px-4 py-2 text-left text-sm text-ink hover:bg-surface"
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
 }

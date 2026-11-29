@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, Balance, DemoAccount, HealthReport, Onboarding, Summary } from "../lib/api";
-import { Button, Card, Pill, Stat, inr } from "../components/ui";
-import { useAuth } from "../lib/auth";
 import { Link } from "react-router-dom";
+import { api, Balance, DemoAccount, HealthReport, Onboarding, Summary } from "../lib/api";
+import { Button, Card, CardHeader, Empty, Pill, Stat, inr } from "../components/ui";
+import { useAuth } from "../lib/auth";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -21,144 +21,109 @@ export default function Dashboard() {
   }, []);
 
   const pl = summary?.total_unrealized_pl ?? 0;
+  const cost = summary?.total_cost ?? 0;
+  const plPct = cost > 0 ? (pl / cost) * 100 : 0;
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#5EEAD4] shadow-[0_0_8px_#5EEAD4]" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#5EEAD4]">Live Trading Session</span>
-          </div>
-          <h1 className="mt-1 text-4xl text-white">
-            Welcome back, {user?.full_name?.split(" ")[0] || "Trader"}
-          </h1>
-          <p className="mt-0.5 text-xs text-[#8C95A5]">
-            Real-time portfolio metrics, algorithmic health checks, and simulated cash reserves.
-          </p>
-        </div>
-
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+        <h1 className="text-2xl font-normal">Hi, {user?.full_name?.split(" ")[0] || "there"}</h1>
         {onb && (
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-[#8C95A5]">Status:</span>
-            <Pill tone="green">KYC {onb.kyc_status}</Pill>
-            <Pill tone="indigo">{onb.current_step}</Pill>
+          <div className="flex items-center gap-2 text-xs text-subtle">
+            <span>KYC</span>
+            <Pill tone={onb.kyc_status === "verified" ? "green" : "amber"}>{onb.kyc_status.replace("_", " ")}</Pill>
+            <span className="ml-2">Onboarding</span>
+            <Pill tone="blue">{onb.current_step.replace("_", " ")}</Pill>
           </div>
         )}
-      </header>
-
-      {/* Stats Overview */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label="Portfolio Value"
-          value={inr(summary?.total_value ?? 0)}
-          sub={`Cost Basis: ${inr(summary?.total_cost ?? 0)}`}
-        />
-        <Stat
-          label="Unrealized P/L"
-          value={inr(pl)}
-          accent={pl >= 0 ? "text-[#5EEAD4] drop-shadow-[0_0_10px_rgba(94,234,212,0.4)]" : "text-[#F2736B]"}
-          sub={pl >= 0 ? "▲ In Profit" : "▼ In Loss"}
-        />
-        <Stat
-          label="Available Funds"
-          value={inr(balance?.available_balance ?? 0)}
-          sub={`${inr(balance?.pending_deposits ?? 0)} pending cleared`}
-        />
-        <Stat
-          label="Demo Paper Cash"
-          value={inr(demo?.cash_balance ?? 100000)}
-          sub="Risk-free simulation pool"
-          accent="text-white"
-        />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Allocation Section */}
-        <Card className="lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white">Asset Allocation</h2>
-            <Link to="/market" className="text-xs text-[#5EEAD4] hover:underline">
-              Trade Instruments →
-            </Link>
-          </div>
+      {/* Key numbers */}
+      <section className="grid gap-y-6 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-line">
+        <div className="lg:pr-6">
+          <Stat label="Portfolio value" value={inr(summary?.total_value ?? 0)} sub={`Invested ${inr(cost)}`} />
+        </div>
+        <div className="lg:px-6">
+          <Stat
+            label="Unrealised P&L"
+            value={inr(pl)}
+            tone={pl > 0 ? "gain" : pl < 0 ? "loss" : undefined}
+            sub={cost > 0 ? `${plPct >= 0 ? "+" : ""}${plPct.toFixed(2)}%` : "No open positions"}
+          />
+        </div>
+        <div className="lg:px-6">
+          <Stat
+            label="Available funds"
+            value={inr(balance?.available_balance ?? 0)}
+            sub={`${inr(balance?.pending_deposits ?? 0)} pending`}
+          />
+        </div>
+        <div className="lg:pl-6">
+          <Stat label="Demo cash" value={inr(demo?.cash_balance ?? 100000)} sub="Simulated money" />
+        </div>
+      </section>
 
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader
+            title="Allocation by sector"
+            action={<Link to="/market" className="text-sm text-brand hover:text-ink">Market</Link>}
+          />
           {summary && summary.allocation.length > 0 ? (
-            <div className="space-y-3.5">
+            <ul className="space-y-4">
               {summary.allocation.map((a) => (
-                <div key={a.sector}>
-                  <div className="mb-1.5 flex justify-between text-xs">
-                    <span className="font-medium text-[#C9CED8]">{a.sector}</span>
-                    <span className="font-semibold text-[#5EEAD4]">{(a.weight * 100).toFixed(1)}%</span>
+                <li key={a.sector}>
+                  <div className="mb-1.5 flex justify-between text-sm">
+                    <span className="text-ink">{a.sector}</span>
+                    <span className="tabular text-muted">
+                      {inr(a.value)} · {(a.weight * 100).toFixed(1)}%
+                    </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[#121721]">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#5EEAD4] to-[#2C9C8C] shadow-[0_0_8px_rgba(94,234,212,0.3)] transition-all duration-500"
-                      style={{ width: `${a.weight * 100}%` }}
-                    />
+                  <div className="h-1.5 rounded-full bg-line">
+                    <div className="h-full rounded-full bg-brand-solid" style={{ width: `${a.weight * 100}%` }} />
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <div className="py-12 text-center">
-              <p className="text-sm text-[#8C95A5]">No active assets in live portfolio.</p>
-              <p className="mt-1 text-xs text-[#8C95A5]">
-                You can try test orders right away in the Demo Trading environment.
-              </p>
+            <Empty title="You don't have any holdings yet." hint="Try placing orders with simulated money first.">
               <Link to="/trade">
-                <Button className="mt-4 text-xs">Go to Demo Trade</Button>
+                <Button className="mt-5">Start demo trading</Button>
               </Link>
-            </div>
+            </Empty>
           )}
         </Card>
 
-        {/* Financial Health Ring */}
         <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white">Financial Health</h2>
-            <Link to="/health" className="text-xs text-[#5EEAD4] hover:underline">
-              View Audit →
-            </Link>
-          </div>
-
+          <CardHeader
+            title="Financial health"
+            action={<Link to="/health" className="text-sm text-brand hover:text-ink">Details</Link>}
+          />
           {health ? (
-            <div className="text-center py-2">
+            <div className="py-2 text-center">
               <div className="relative mx-auto grid h-32 w-32 place-items-center">
-                <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="42" fill="none" stroke="#121721" strokeWidth="8" />
+                <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" strokeWidth="7" />
                   <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke="#5EEAD4"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    style={{ filter: "drop-shadow(0 0 6px rgba(94,234,212,0.6))" }}
-                    strokeDasharray={`${(health.score / 100) * 264} 264`}
+                    cx="50" cy="50" r="42" fill="none" stroke="var(--color-brand)" strokeWidth="7"
+                    strokeLinecap="round" strokeDasharray={`${(health.score / 100) * 264} 264`}
                   />
                 </svg>
-                <div>
-                  <p className="text-3xl font-extrabold tracking-tight text-white">{health.score}</p>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8C95A5]">/ 100</p>
-                </div>
+                <p className="tabular text-3xl font-light text-ink-strong">
+                  {health.score}
+                  <span className="text-sm text-subtle">/100</span>
+                </p>
               </div>
-              <p className="mt-4 capitalize">
-                <Pill tone={health.score >= 60 ? "green" : "amber"}>
-                  {health.band.replace("_", " ")}
-                </Pill>
-              </p>
+              <div className="mt-4">
+                <Pill tone={health.score >= 60 ? "green" : "amber"}>{health.band.replace("_", " ")}</Pill>
+              </div>
             </div>
           ) : (
-            <div className="py-10 text-center">
-              <p className="text-sm text-[#8C95A5]">No score evaluated yet.</p>
+            <Empty title="No score yet." hint="Answer a few questions to see how your finances are doing.">
               <Link to="/health">
-                <Button variant="outline" className="mt-4 text-xs">
-                  Run Diagnostic Assessment
-                </Button>
+                <Button variant="outline" className="mt-5">Check your score</Button>
               </Link>
-            </div>
+            </Empty>
           )}
         </Card>
       </div>

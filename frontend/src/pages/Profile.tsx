@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, BrokerConnection, BrokerHealth, Profile as P } from "../lib/api";
-import { Button, Card, Input, Label, Pill } from "../components/ui";
+import { Button, Card, CardHeader, Input, Label, PageHeader, Pill } from "../components/ui";
 
 const RISK = ["conservative", "moderate", "aggressive"];
 const STATUS_TONE: Record<string, string> = {
@@ -8,7 +8,7 @@ const STATUS_TONE: Record<string, string> = {
   expired: "amber",
   revoked: "red",
   error: "red",
-  linking: "indigo",
+  linking: "blue",
   not_linked: "slate",
 };
 
@@ -49,41 +49,37 @@ export default function Profile() {
     await loadBroker();
   }
 
-  if (!p) return <p className="text-[#8C95A5] py-12 text-center text-sm">Loading investor profile…</p>;
+  if (!p) return <p className="py-12 text-center text-sm text-subtle">Loading profile…</p>;
+
+  const status = broker?.status ?? "not_linked";
 
   return (
     <div className="space-y-6">
-      <header>
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#5EEAD4] shadow-[0_0_8px_#5EEAD4]" />
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#5EEAD4]">Settings & Security</span>
-        </div>
-        <h1 className="mt-1 text-4xl text-white">Profile & Preferences</h1>
-        <p className="mt-0.5 text-xs text-[#8C95A5]">Risk appetite, goals, broker connection and communications.</p>
-      </header>
+      <PageHeader title="Profile" subtitle="Your details, risk preference and broker connection." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Your Profile</h2>
-          <div className="space-y-4">
+          <CardHeader title="Personal" />
+          <div className="space-y-5">
             <div>
-              <Label>Display Name</Label>
+              <Label htmlFor="display-name">Display name</Label>
               <Input
+                id="display-name"
                 value={p.display_name ?? ""}
                 onChange={(e) => setP({ ...p, display_name: e.target.value })}
               />
             </div>
             <div>
-              <Label>Risk Appetite</Label>
-              <div className="flex gap-2">
-                {RISK.map((r) => (
+              <Label>Risk preference</Label>
+              <div className="grid grid-cols-3 rounded-[3px] border border-line-strong" role="radiogroup">
+                {RISK.map((r, i) => (
                   <button
                     key={r}
+                    role="radio"
+                    aria-checked={p.risk_profile === r}
                     onClick={() => setP({ ...p, risk_profile: r })}
-                    className={`flex-1 rounded-xl py-2 text-xs font-bold uppercase tracking-wider transition ${
-                      p.risk_profile === r
-                        ? "bg-[#5EEAD4] text-[#04211D] shadow-[0_0_12px_rgba(94,234,212,0.3)]"
-                        : "border border-white/10 bg-[#0D1016] text-[#8C95A5] hover:text-white"
+                    className={`py-2 text-sm capitalize transition-colors ${i > 0 ? "border-l border-line-strong" : ""} ${
+                      p.risk_profile === r ? "bg-brand-tint text-brand" : "text-muted hover:text-ink"
                     }`}
                   >
                     {r}
@@ -91,47 +87,37 @@ export default function Profile() {
                 ))}
               </div>
             </div>
-
-            <Button onClick={save} className="w-full mt-2">
-              {saved ? "Saved Successfully ✓" : "Save Changes"}
-            </Button>
+            <Button onClick={save}>{saved ? "Saved ✓" : "Save changes"}</Button>
           </div>
         </Card>
 
-        {/* Broker Linking */}
         <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-white">Broker Bridge</h2>
-            <Pill tone={STATUS_TONE[broker?.status ?? "not_linked"]}>
-              {broker?.status ?? "not linked"}
-            </Pill>
-          </div>
+          <CardHeader title="Broker connection" action={<Pill tone={STATUS_TONE[status]}>{status.replace("_", " ")}</Pill>} />
+          <p className="text-sm leading-relaxed text-muted">
+            Connect a broker account to bring your real holdings and balances into fien.si.
+          </p>
 
-          <div className="space-y-4 text-xs">
-            <p className="text-[#8C95A5] leading-relaxed">
-              Connect external brokers (AngelOne, Zerodha) to mirror actual portfolio balances into the fien.si engine.
-            </p>
-
-            {broker?.status === "active" ? (
-              <div className="rounded-xl border border-white/5 bg-[#121721] p-4 space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-[#8C95A5]">Broker:</span>
-                  <span className="font-semibold text-white uppercase">{broker.broker}</span>
+          {broker?.status === "active" ? (
+            <div className="mt-5">
+              <dl className="divide-y divide-line border-y border-line text-sm">
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-subtle">Broker</dt>
+                  <dd className="uppercase text-ink">{broker.broker}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-[#8C95A5]">Health:</span>
-                  <span className="font-semibold text-[#5EEAD4]">{health?.status ?? "healthy"}</span>
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-subtle">Connection</dt>
+                  <dd className={health?.healthy ? "text-gain" : "text-warn"}>{health?.status ?? "checking"}</dd>
                 </div>
-                <Button variant="danger" onClick={unlinkBroker} className="w-full mt-3">
-                  Disconnect Broker
-                </Button>
-              </div>
-            ) : (
-              <Button onClick={linkBroker} className="w-full">
-                Connect AngelOne (Demo OAuth)
+              </dl>
+              <Button variant="danger" onClick={unlinkBroker} className="mt-5">
+                Disconnect
               </Button>
-            )}
-          </div>
+            </div>
+          ) : (
+            <Button onClick={linkBroker} className="mt-5">
+              Connect Angel One (demo)
+            </Button>
+          )}
         </Card>
       </div>
     </div>
