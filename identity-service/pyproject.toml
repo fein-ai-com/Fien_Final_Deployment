@@ -43,6 +43,7 @@ ignore = ["S101", "S105"]  # S101: assert in tests; S105: "Bearer" is not a secr
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.mypy]
