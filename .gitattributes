@@ -1,0 +1,4 @@
+# Shell scripts run inside Linux containers (e.g. infra/postgres-init.sh as the
+# Postgres init script); Windows CRLF line endings break them with
+# "/bin/bash^M: bad interpreter". Keep them LF on every platform.
+*.sh text eol=lf
