@@ -5,6 +5,8 @@ from fastapi import APIRouter
 
 from app.api.deps import CurrentUserDep, DbSession
 from app.schemas.broker import (
+    BrokerFundsOut,
+    BrokerHoldingOut,
     ConnectionOut,
     HealthOut,
     LinkCallbackIn,
@@ -32,12 +34,8 @@ async def connection_health(current: CurrentUserDep, db: DbSession) -> HealthOut
 
 @router.post("/link/initiate", response_model=LinkInitiateOut)
 async def initiate(body: LinkInitiateIn, current: CurrentUserDep, db: DbSession) -> LinkInitiateOut:
-    conn, state = await _svc(db).initiate(current.id, body.broker)
-    return LinkInitiateOut(
-        login_url=f"https://broker.example.com/oauth/authorize?state={state}",
-        state=state,
-        status=conn.status,
-    )
+    conn, state, login_url = await _svc(db).initiate(current.id, body.broker)
+    return LinkInitiateOut(login_url=login_url, state=state, status=conn.status)
 
 
 @router.post("/link/callback", response_model=ConnectionOut)
@@ -49,3 +47,15 @@ async def callback(body: LinkCallbackIn, current: CurrentUserDep, db: DbSession)
 @router.post("/unlink", response_model=ConnectionOut)
 async def unlink(current: CurrentUserDep, db: DbSession) -> ConnectionOut:
     return ConnectionOut.model_validate(await _svc(db).unlink(current.id))
+
+
+@router.get("/me/holdings", response_model=list[BrokerHoldingOut])
+async def broker_holdings(current: CurrentUserDep, db: DbSession) -> list[BrokerHoldingOut]:
+    """Live holdings from the linked Zerodha account."""
+    return [BrokerHoldingOut.model_validate(h) for h in await _svc(db).holdings(current.id)]
+
+
+@router.get("/me/funds", response_model=BrokerFundsOut)
+async def broker_funds(current: CurrentUserDep, db: DbSession) -> BrokerFundsOut:
+    """Live equity funds (cash, net, used margin) from the linked Zerodha account."""
+    return BrokerFundsOut.model_validate(await _svc(db).funds(current.id))

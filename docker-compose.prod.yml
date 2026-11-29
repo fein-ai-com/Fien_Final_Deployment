@@ -174,6 +174,10 @@ services:
       BROKER_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       BROKER_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/broker
       BROKER_JWT_SECRET: ${BROKER_JWT_SECRET:?missing BROKER_JWT_SECRET}
+      # Zerodha Kite Connect (root .env). Without them, linking is disabled.
+      KITE_API_KEY: ${KITE_API_KEY:-}
+      KITE_API_SECRET: ${KITE_API_SECRET:-}
+      BROKER_TOKEN_ENCRYPTION_KEY: ${BROKER_TOKEN_ENCRYPTION_KEY:?missing BROKER_TOKEN_ENCRYPTION_KEY}
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"

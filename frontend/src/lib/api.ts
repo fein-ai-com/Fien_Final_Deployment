@@ -105,7 +105,9 @@ export interface Instrument { id: string; symbol: string; name: string; exchange
 export interface ChatReply { response: string; status: string; citations: { title: string; source: string }[]; disclaimer: string; }
 export interface HealthReport { score: number; band: string; dimensions: Record<string, number>; top_risks: string[]; actions: string[]; }
 export interface Onboarding { current_step: string; kyc_status: string; }
-export interface BrokerConnection { broker: string; status: string; external_account_id: string | null; token_expires_at: string | null; }
+export interface BrokerConnection { broker: string; status: string; external_account_id: string | null; account_name: string | null; token_expires_at: string | null; last_error: string | null; }
+export interface BrokerHolding { symbol: string; exchange: string | null; quantity: number; average_price: number; last_price: number; pnl: number; day_change_percentage: number; }
+export interface BrokerFunds { available_cash: number; net: number; used_margin: number; }
 export interface BrokerHealth { status: string; healthy: boolean; detail: string; }
 export interface Notification { id: string; channel: string; category: string; title: string; body: string; read_at: string | null; created_at: string; }
 export interface Goal { name: string; target_amount: number; horizon_months: number; }

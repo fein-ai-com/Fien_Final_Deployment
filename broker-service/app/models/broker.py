@@ -7,7 +7,7 @@ import datetime as dt
 import enum
 import uuid
 
-from sqlalchemy import DateTime, Enum, String, UniqueConstraint
+from sqlalchemy import DateTime, Enum, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -27,7 +27,7 @@ class BrokerConnection(Base):
     __table_args__ = (UniqueConstraint("user_id", name="uq_broker_connection_user"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(index=True)
-    broker: Mapped[str] = mapped_column(String(40), default="angelone")
+    broker: Mapped[str] = mapped_column(String(40), default="zerodha")
     status: Mapped[ConnectionStatus] = mapped_column(
         Enum(ConnectionStatus, name="broker_connection_status"),
         default=ConnectionStatus.not_linked,
@@ -39,3 +39,6 @@ class BrokerConnection(Base):
         DateTime(timezone=True), nullable=True
     )
     last_error: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # Broker access token, encrypted at rest (app/core/crypto.py). Never returned by the API.
+    access_token_enc: Mapped[str | None] = mapped_column(Text, nullable=True)
+    account_name: Mapped[str | None] = mapped_column(String(120), nullable=True)

@@ -186,6 +186,9 @@ services:
     environment:
       BROKER_DATABASE_URL: postgresql+asyncpg://fein:fein@db:5432/broker
       BROKER_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
+      # Zerodha Kite Connect (root .env). Without them, linking is disabled.
+      KITE_API_KEY: ${KITE_API_KEY:-}
+      KITE_API_SECRET: ${KITE_API_SECRET:-}
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"

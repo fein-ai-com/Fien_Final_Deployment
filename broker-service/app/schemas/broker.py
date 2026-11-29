@@ -17,10 +17,11 @@ class ConnectionOut(BaseModel):
     external_account_id: str | None
     token_expires_at: dt.datetime | None
     last_error: str | None
+    account_name: str | None = None
 
 
 class LinkInitiateIn(BaseModel):
-    broker: str = "angelone"
+    broker: str = "zerodha"
 
 
 class LinkInitiateOut(BaseModel):
@@ -38,3 +39,19 @@ class HealthOut(BaseModel):
     status: ConnectionStatus
     healthy: bool
     detail: str
+
+
+class BrokerHoldingOut(BaseModel):
+    symbol: str
+    exchange: str | None
+    quantity: int
+    average_price: float
+    last_price: float
+    pnl: float
+    day_change_percentage: float
+
+
+class BrokerFundsOut(BaseModel):
+    available_cash: float
+    net: float
+    used_margin: float

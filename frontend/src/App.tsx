@@ -10,6 +10,7 @@ import Assistant from "./pages/Assistant";
 import Health from "./pages/Health";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
+import BrokerCallback from "./pages/BrokerCallback";
 
 function Protected({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
@@ -31,6 +32,8 @@ export default function App() {
       <Route path="/health" element={<Protected><Health /></Protected>} />
       <Route path="/notifications" element={<Protected><Notifications /></Protected>} />
       <Route path="/profile" element={<Protected><Profile /></Protected>} />
+      {/* Zerodha redirects here after login (set as the Kite app's redirect URL). */}
+      <Route path="/broker/callback" element={<Protected><BrokerCallback /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
