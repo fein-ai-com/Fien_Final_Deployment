@@ -2,7 +2,7 @@
 
 Audit ingest/search, user timeline with field masking, feature flags, RBAC (admin console).
 
-Part of the **FeinAI Enhanced Rewrite** backend. Same architecture as
+Part of the **fien.si Enhanced Rewrite** backend. Same architecture as
 `identity-service`: FastAPI · async SQLAlchemy 2.0 · asyncpg · Alembic ·
 Pydantic v2, layered `routes -> service -> model`, `/api/v1` prefix, typed error
 envelope with `request_id`, JWT access-token verification (tokens minted by

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -102,7 +102,7 @@
 | funds | POST | /funds/verify-payment | verify_payment |  |
 | get_chat | GET | /conversations/<conversation_id> | get_chat | Endpoint to get all messages of conversation. |
 | get_conversations | GET | /conversations/ | get_conversations | Endpoint to fetch all conversations. |
-| join_waitlist | POST | /join-waitlist/ | join_waitlist | Endpoint to join waitlist for FeinAI. |
+| join_waitlist | POST | /join-waitlist/ | join_waitlist | Endpoint to join waitlist for fien.si. |
 | kyc | GET | /kyc/user-status/<int:user_id> | get_user_kyc_status | Check if user has already completed KYC (ONE-TIME check) |
 | kyc | POST | /kyc/initiate | initiate_kyc | Initiate KYC process with Angel One |
 | kyc | POST | /kyc/callback | kyc_callback | Handle callback from Angel One after KYC completion |

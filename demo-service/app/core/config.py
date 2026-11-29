@@ -1,4 +1,4 @@
-"""FeinAI Demo Trading Service configuration. Secrets from env/secret manager only."""
+"""fien.si Demo Trading Service configuration. Secrets from env/secret manager only."""
 from functools import lru_cache
 from typing import Literal
 

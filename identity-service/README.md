@@ -1,6 +1,6 @@
 # Identity Service
 
-Authentication & identity microservice for the **FeinAI Enhanced Rewrite**.
+Authentication & identity microservice for the **fien.si Enhanced Rewrite**.
 Scaffolded to match the project docs:
 
 - `docs/04-architecture/auth_identity_spec.md` — roles, short-lived access +

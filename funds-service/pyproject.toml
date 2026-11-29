@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "funds-service"
 version = "0.1.0"
-description = "FeinAI Funds and Ledger Service"
+description = "fien.si Funds and Ledger Service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -10,7 +10,7 @@
 
 ## Positioning
 
-FeinAI should be positioned as an AI-powered investing and financial wellness platform, not simply a broker UI clone. The core promise is better decision support and safer investing behavior.
+fien.si should be positioned as an AI-powered investing and financial wellness platform, not simply a broker UI clone. The core promise is better decision support and safer investing behavior.
 
 ## Possible business models
 

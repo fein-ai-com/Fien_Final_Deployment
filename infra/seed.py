@@ -77,11 +77,11 @@ NEWS = [
 ]
 KNOWLEDGE = [
     {"title": "Diversification", "content": "Diversification spreads investments across assets and sectors to reduce risk; it does not eliminate risk.",
-     "source": "FeinAI KB", "tags": "risk diversification portfolio invest"},
+     "source": "fien.si KB", "tags": "risk diversification portfolio invest"},
     {"title": "Emergency fund", "content": "An emergency fund of 3-6 months of expenses protects you from selling investments during a crisis.",
-     "source": "FeinAI KB", "tags": "emergency savings cashflow risk"},
+     "source": "fien.si KB", "tags": "emergency savings cashflow risk"},
     {"title": "Compounding", "content": "Compounding means earning returns on past returns; longer horizons amplify it.",
-     "source": "FeinAI KB", "tags": "compounding returns invest horizon"},
+     "source": "fien.si KB", "tags": "compounding returns invest horizon"},
 ]
 
 

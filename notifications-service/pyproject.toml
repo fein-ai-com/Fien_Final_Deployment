@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "notifications-service"
 version = "0.1.0"
-description = "FeinAI Notifications Service"
+description = "fien.si Notifications Service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

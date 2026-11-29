@@ -10,8 +10,10 @@ export default function Market() {
 
   useEffect(() => {
     const t = setTimeout(() => {
-      api.get<Instrument[]>(`/market/instruments?q=${encodeURIComponent(q)}`)
-        .then(setResults).catch(() => setResults([]));
+      api
+        .get<Instrument[]>(`/market/instruments?q=${encodeURIComponent(q)}`)
+        .then(setResults)
+        .catch(() => setResults([]));
     }, 250);
     return () => clearTimeout(t);
   }, [q]);
@@ -29,30 +31,48 @@ export default function Market() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold text-white">Market</h1>
-        <p className="mt-1 text-sm text-slate-400">Search instruments and view live-cached quotes.</p>
+        <div className="flex items-center gap-2">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#5EEAD4] shadow-[0_0_8px_#5EEAD4]" />
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#5EEAD4]">NSE / BSE Feeds</span>
+        </div>
+        <h1 className="mt-1 text-4xl text-white">Market Radar</h1>
+        <p className="mt-0.5 text-xs text-[#8C95A5]">Search securities and stream live tick quotes.</p>
       </header>
 
-      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by symbol or name (e.g. TCS)…" />
+      <Input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search ticker symbol or company name (e.g. TCS, INFY, RELIANCE)…"
+        className="text-sm py-3"
+      />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">Instruments</h2>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-white">Discovered Instruments</h2>
+            <Pill tone="green">{results.length} Matches</Pill>
+          </div>
+
           {results.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-500">
-              No instruments found. An admin/service token seeds them via
-              <code className="mx-1 rounded bg-slate-800 px-1">PUT /api/v1/admin/market/instruments</code>.
-            </p>
+            <div className="py-12 text-center text-sm text-[#8C95A5]">
+              <p>No securities found for this query.</p>
+              <p className="mt-1 text-xs text-[#8C95A5]">
+                Type in the search field above to filter available instruments.
+              </p>
+            </div>
           ) : (
-            <ul className="divide-y divide-slate-800/70">
+            <ul className="divide-y divide-white/5">
               {results.map((r) => (
                 <li key={r.id}>
-                  <button onClick={() => pick(r.symbol)} className="flex w-full items-center justify-between py-2.5 text-left transition hover:opacity-80">
-                    <span>
-                      <span className="font-medium text-slate-100">{r.symbol}</span>
-                      <span className="ml-2 text-sm text-slate-400">{r.name}</span>
-                    </span>
-                    <Pill>{r.exchange}</Pill>
+                  <button
+                    onClick={() => pick(r.symbol)}
+                    className="flex w-full items-center justify-between py-3 text-left transition hover:bg-white/[0.03] px-2 rounded-lg"
+                  >
+                    <div>
+                      <span className="font-bold text-white tracking-wide">{r.symbol}</span>
+                      <span className="ml-2.5 text-xs text-[#8C95A5]">{r.name}</span>
+                    </div>
+                    <Pill tone="indigo">{r.exchange}</Pill>
                   </button>
                 </li>
               ))}
@@ -60,23 +80,44 @@ export default function Market() {
           )}
         </Card>
 
+        {/* Selected Quote Card */}
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">Quote</h2>
-          {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-400">{err}</p>}
+          <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Live Quote Analysis</h2>
           {quote ? (
-            <div>
+            <div className="space-y-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-lg font-semibold text-white">{quote.symbol}</span>
-                <span className="text-2xl font-semibold text-emerald-400">{inr(quote.price)}</span>
+                <div>
+                  <h3 className="text-3xl font-extrabold tracking-tight text-white">{quote.symbol}</h3>
+                  <p className="text-xs text-[#8C95A5]">Market Price</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-3xl font-extrabold tracking-tight text-[#5EEAD4] drop-shadow-[0_0_12px_rgba(94,234,212,0.4)]">
+                    {inr(quote.price)}
+                  </p>
+                </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-400">
-                <Pill>source: {quote.source}</Pill>
-                {quote.delayed && <Pill tone="amber">delayed</Pill>}
-                <Pill>as of {new Date(quote.as_of).toLocaleString()}</Pill>
+
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/10 text-xs">
+                <div className="rounded-xl bg-[#06070A] p-3 border border-white/5">
+                  <p className="text-[#8C95A5] uppercase tracking-wider font-semibold">Feed Source</p>
+                  <p className="mt-1 font-bold text-[#C9CED8]">{quote.source}</p>
+                </div>
+                <div className="rounded-xl bg-[#06070A] p-3 border border-white/5">
+                  <p className="text-[#8C95A5] uppercase tracking-wider font-semibold">As of</p>
+                  <p className="mt-1 font-medium text-[#C9CED8]">
+                    {new Date(quote.as_of).toLocaleTimeString()}
+                  </p>
+                </div>
               </div>
             </div>
           ) : (
-            !err && <p className="py-6 text-center text-sm text-slate-500">Select an instrument to see its quote.</p>
+            <div className="py-12 text-center text-sm text-[#8C95A5]">
+              {err ? (
+                <p className="text-[#F2736B]">{err}</p>
+              ) : (
+                <p>Select any instrument on the left to inspect its live quote details.</p>
+              )}
+            </div>
           )}
         </Card>
       </div>

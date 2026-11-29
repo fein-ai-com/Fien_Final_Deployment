@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |

@@ -1,4 +1,4 @@
-"""FeinAI Funds and Ledger Service ASGI application factory."""
+"""fien.si Funds and Ledger Service ASGI application factory."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="FeinAI Funds and Ledger Service",
+        title="fien.si Funds and Ledger Service",
         version="0.1.0",
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
         lifespan=lifespan,

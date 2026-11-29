@@ -1,4 +1,4 @@
-"""FeinAI Profile Service configuration. Secrets from env/secret manager only."""
+"""fien.si Profile Service configuration. Secrets from env/secret manager only."""
 from functools import lru_cache
 from typing import Literal
 

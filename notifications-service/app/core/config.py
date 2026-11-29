@@ -1,4 +1,4 @@
-"""FeinAI Notifications Service configuration. Secrets from env/secret manager only."""
+"""fien.si Notifications Service configuration. Secrets from env/secret manager only."""
 from functools import lru_cache
 from typing import Literal
 

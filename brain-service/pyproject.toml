@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "brain-service"
 version = "0.1.0"
-description = "FeinAI Financial Brain Service"
+description = "fien.si Financial Brain Service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

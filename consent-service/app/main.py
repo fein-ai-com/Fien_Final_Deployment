@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="FeinAI Consent Service",
+        title="fien.si Consent Service",
         version="0.1.0",
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
         lifespan=lifespan,

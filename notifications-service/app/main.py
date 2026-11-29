@@ -1,4 +1,4 @@
-"""FeinAI Notifications Service ASGI application factory."""
+"""fien.si Notifications Service ASGI application factory."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="FeinAI Notifications Service",
+        title="fien.si Notifications Service",
         version="0.1.0",
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
         lifespan=lifespan,

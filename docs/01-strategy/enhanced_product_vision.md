@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -10,11 +10,11 @@
 
 ## Vision
 
-FeinAI should become a trusted Indian retail investing companion that combines safe market discovery, demo learning, portfolio visibility, financial health assessment and AI-assisted guidance. The enhanced product should prioritize trust, explainability, user control and compliance over speed of feature accumulation.
+fien.si should become a trusted Indian retail investing companion that combines safe market discovery, demo learning, portfolio visibility, financial health assessment and AI-assisted guidance. The enhanced product should prioritize trust, explainability, user control and compliance over speed of feature accumulation.
 
 ## Product thesis
 
-Retail investors do not just need a trading button. They need context, risk awareness, education, goal alignment and a system that prevents accidental harm. FeinAI can differentiate by making every financial action clearer, safer and more personalized while keeping regulated activities inside approved boundaries.
+Retail investors do not just need a trading button. They need context, risk awareness, education, goal alignment and a system that prevents accidental harm. fien.si can differentiate by making every financial action clearer, safer and more personalized while keeping regulated activities inside approved boundaries.
 
 ## Target pillars
 

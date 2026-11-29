@@ -1,6 +1,6 @@
 # Consent Service
 
-Consent & privacy-preferences microservice for the **FeinAI Enhanced Rewrite**.
+Consent & privacy-preferences microservice for the **fien.si Enhanced Rewrite**.
 Module #2 from `docs/04-architecture/backend_architecture.md` (Consent: versioned
 consent, privacy preferences, marketing opt-in).
 

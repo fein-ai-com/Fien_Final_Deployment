@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "portfolio-service"
 version = "0.1.0"
-description = "FeinAI Portfolio Service"
+description = "fien.si Portfolio Service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

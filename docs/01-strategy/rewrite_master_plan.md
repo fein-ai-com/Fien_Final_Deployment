@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -10,7 +10,7 @@
 
 ## Rewrite objective
 
-Rebuild FeinAI from prototype inspiration into a modular, secure, auditable fintech product. The rewrite should not attempt a line-by-line migration. It should re-specify the product, stabilize the platform foundation, then add regulated and AI-powered capabilities behind clear controls.
+Rebuild fien.si from prototype inspiration into a modular, secure, auditable fintech product. The rewrite should not attempt a line-by-line migration. It should re-specify the product, stabilize the platform foundation, then add regulated and AI-powered capabilities behind clear controls.
 
 ## Delivery principles
 
@@ -24,7 +24,7 @@ Rebuild FeinAI from prototype inspiration into a modular, secure, auditable fint
 
 | Phase | Goal | Key work | Exit criteria |
 | --- | --- | --- | --- |
-| 0. Alignment and discovery | Agree what enhanced FeinAI is and is not. | Approve BRD/PRD, define regulated posture, choose broker/payment/KYC providers, decide MVP scope, rotate any prototype secrets. | Signed scope, risk register, compliance assumptions, architecture principles. |
+| 0. Alignment and discovery | Agree what enhanced fien.si is and is not. | Approve BRD/PRD, define regulated posture, choose broker/payment/KYC providers, decide MVP scope, rotate any prototype secrets. | Signed scope, risk register, compliance assumptions, architecture principles. |
 | 1. Platform foundation | Create secure engineering base. | Repo structure, environments, CI/CD, identity skeleton, config/secrets, logging, audit event bus, database migrations, API standards. | Hello-world vertical slice deployed with auth, audit logs, health checks and rollback. |
 | 2. Onboarding and profile | Build user account foundation. | Register/login, social login policy, consent center, profile, preferences, onboarding state machine, admin view. | User can onboard to a non-trading account with consent/audit evidence. |
 | 3. Discovery, demo and portfolio read models | Deliver safe core value without live risk. | Market data abstraction, instruments, watchlist, dashboard, demo trading, simulated ledger, portfolio read model. | User can learn, search, paper trade and view simulated/portfolio data reliably. |

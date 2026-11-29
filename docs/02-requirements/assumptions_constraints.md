@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -10,7 +10,7 @@
 
 ## Assumptions
 
-- FeinAI will operate in India-first context unless leadership decides otherwise.
+- fien.si will operate in India-first context unless leadership decides otherwise.
 - Broker, payment, KYC and market data providers will have separate sandbox and production credentials.
 - The business will obtain legal review before launching personalized advice/research or live execution flows.
 - MVP can deliver value through education, market discovery, demo trading and financial health before live trading.

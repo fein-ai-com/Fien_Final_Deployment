@@ -10,7 +10,7 @@ from app.models.notifications import Category
 # key -> (category, title template, body template)
 TEMPLATES: dict[str, tuple[Category, str, str]] = {
     "welcome": (
-        Category.account, "Welcome to FeinAI",
+        Category.account, "Welcome to fien.si",
         "Hi {name}, your account is ready. Explore the demo to get started.",
     ),
     "kyc_verified": (

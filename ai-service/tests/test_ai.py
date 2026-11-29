@@ -9,7 +9,7 @@ async def _seed(client, auth_header):
     return await client.post(
         KB,
         json={"title": "Diversification", "content": "Diversification spreads risk across assets and sectors.",
-              "source": "FeinAI KB", "tags": "risk diversification portfolio"},
+              "source": "fien.si KB", "tags": "risk diversification portfolio"},
         headers=auth_header(roles=["compliance"]),
     )
 

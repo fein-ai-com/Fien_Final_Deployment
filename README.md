@@ -1,6 +1,6 @@
-# FeinAI Enhanced Rewrite — Backend Microservices
+# fien.si Enhanced Rewrite — Backend Microservices
 
-A prototype microservices backend for the FeinAI fintech platform, scaffolded
+A prototype microservices backend for the fien.si fintech platform, scaffolded
 to the `/docs` architecture pack (API design standards, auth/identity spec,
 backend architecture, security & privacy specs).
 

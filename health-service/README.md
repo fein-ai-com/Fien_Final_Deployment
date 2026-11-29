@@ -2,7 +2,7 @@
 
 Self-reported inputs scored across cashflow/emergency/debt/protection/goal dimensions; versioned reports (F12).
 
-Part of the **FeinAI Enhanced Rewrite** backend. Same architecture as
+Part of the **fien.si Enhanced Rewrite** backend. Same architecture as
 `identity-service`: FastAPI · async SQLAlchemy 2.0 · asyncpg · Alembic ·
 Pydantic v2, layered `routes -> service -> model`, `/api/v1` prefix, typed error
 envelope with `request_id`, JWT access-token verification (tokens minted by

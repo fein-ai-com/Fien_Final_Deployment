@@ -1,8 +1,8 @@
-# FeinAI Enhanced Rewrite Documentation Pack
+# fien.si Enhanced Rewrite Documentation Pack
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -10,7 +10,7 @@
 
 ## What this pack is
 
-This ZIP is a Markdown-only documentation pack for rebuilding FeinAI as a production-grade enhanced fintech product. The old codebase is treated as a prototype signal for product modules only. Its routes, documents and features informed the scope, but the target documents do not preserve prototype implementation choices.
+This ZIP is a Markdown-only documentation pack for rebuilding fien.si as a production-grade enhanced fintech product. The old codebase is treated as a prototype signal for product modules only. Its routes, documents and features informed the scope, but the target documents do not preserve prototype implementation choices.
 
 ## How to use this pack
 

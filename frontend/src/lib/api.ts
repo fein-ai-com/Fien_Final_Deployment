@@ -29,7 +29,8 @@ async function request<T>(method: string, path: string, body?: unknown, extraHea
   const headers: Record<string, string> = { "Content-Type": "application/json", ...extraHeaders };
   if (tokens.access) headers["Authorization"] = `Bearer ${tokens.access}`;
 
-  const res = await fetch(`/api/v1${path}`, {
+  const url = `/api/v1${path.startsWith("/") ? path : `/${path}`}`;
+  const res = await fetch(url, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),

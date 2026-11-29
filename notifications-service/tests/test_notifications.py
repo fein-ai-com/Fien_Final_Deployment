@@ -20,7 +20,7 @@ async def _send(client, auth_header, template="welcome", context=None, channel="
 async def test_dispatch_renders_template(client, auth_header):
     r = await _send(client, auth_header)
     assert r.status_code == 201
-    assert r.json()["title"] == "Welcome to FeinAI"
+    assert r.json()["title"] == "Welcome to fien.si"
     assert "Ada" in r.json()["body"]
     assert r.json()["status"] == "delivered"  # in_app delivered immediately
 

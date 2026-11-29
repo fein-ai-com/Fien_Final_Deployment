@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -31,8 +31,8 @@ This checklist is a product/engineering planning aid, not legal advice. Review w
 | Area | Questions for sign-off | Evidence |
 | --- | --- | --- |
 | Investment advice/research | Are features educational, research, advice or execution-only? What registration/license is required? | Legal memo, product copy review, AI policy, disclaimers. |
-| Broker integration | Is FeinAI acting as broker, sub-broker, referral partner, technology provider or client-side tool? | Contracts, disclosures, provider approvals. |
-| Payments | Is FeinAI a merchant using a payment gateway or acting as payment aggregator? | RBI/payment counsel review, gateway terms, reconciliation records. |
+| Broker integration | Is fien.si acting as broker, sub-broker, referral partner, technology provider or client-side tool? | Contracts, disclosures, provider approvals. |
+| Payments | Is fien.si a merchant using a payment gateway or acting as payment aggregator? | RBI/payment counsel review, gateway terms, reconciliation records. |
 | KYC | What KYC data is collected, retained and shared? | Provider contracts, consent text, retention policy. |
 | DPDP/privacy | Are consent, notice, data minimization and grievance processes implemented? | Privacy notice, consent logs, DSAR process. |
 | Cybersecurity | Do incident reporting, logging, vulnerability management and access controls meet applicable obligations? | Runbooks, incident log, security test reports. |

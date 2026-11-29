@@ -1,4 +1,4 @@
-"""FeinAI Broker Connection Service ASGI application factory."""
+"""fien.si Broker Connection Service ASGI application factory."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="FeinAI Broker Connection Service",
+        title="fien.si Broker Connection Service",
         version="0.1.0",
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
         lifespan=lifespan,

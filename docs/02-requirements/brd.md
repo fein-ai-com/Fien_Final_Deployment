@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Project | FeinAI Enhanced Rewrite |
+| Project | fien.si Enhanced Rewrite |
 | Status | Draft target-state documentation for full rewrite |
 | Owner | Product + Engineering |
 | Updated | 2026-06-04 |
@@ -10,7 +10,7 @@
 
 ## Business problem
 
-Retail investing products often expose users to execution before they understand risk, context or fit with their personal financial situation. FeinAI should solve this by combining education, discovery, demo practice, portfolio visibility, financial health and AI-assisted explanations in a controlled system.
+Retail investing products often expose users to execution before they understand risk, context or fit with their personal financial situation. fien.si should solve this by combining education, discovery, demo practice, portfolio visibility, financial health and AI-assisted explanations in a controlled system.
 
 ## Business objectives
 

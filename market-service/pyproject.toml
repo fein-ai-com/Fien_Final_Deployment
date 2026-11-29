@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "market-service"
 version = "0.1.0"
-description = "FeinAI Market Data Service"
+description = "fien.si Market Data Service"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
