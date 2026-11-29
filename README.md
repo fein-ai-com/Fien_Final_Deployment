@@ -74,6 +74,35 @@ docker compose down              # stop
 docker compose down -v           # stop + wipe databases
 ```
 
+### ▶ Run locally without Docker
+
+No Docker or Postgres? Run every service directly with Python. Each service
+uses its own SQLite file under `.devdata/`, and a small gateway on `:8080` reads
+its routing table from `gateway/nginx.conf`, so local routing always matches
+production.
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install "fastapi>=0.115" "uvicorn[standard]>=0.34" "pydantic[email]>=2.10" \
+  "pydantic-settings>=2.7" "sqlalchemy[asyncio]>=2.0.36" asyncpg alembic argon2-cffi \
+  pyjwt python-multipart aiosqlite httpx        # on macOS/Linux: .venv/bin/pip
+
+.venv/Scripts/python infra/dev_local.py         # services on :8001-8015, gateway on :8080
+.venv/Scripts/python infra/seed.py              # optional sample market + AI data
+
+cd frontend && npm install && npm run dev       # http://localhost:3000
+```
+
+Use `infra/dev_local.py --reset` to wipe the local databases.
+
+**AI Assistant answers:** add `OPENAI_API_KEY=sk-...` to a root `.env` file
+(copy `.env.example`; optionally set `AI_OPENAI_MODEL`, default `gpt-5-mini`)
+and restart. Both `dev_local.py` and `docker compose` pick it up. Answers are
+then written by the model from the knowledge base and cite it. Without a key,
+or if the API call fails, the assistant replies with excerpts from the matching
+knowledge-base articles. Order/guaranteed-return requests are refused and
+fraud/complaints escalated before the model is ever called.
+
 ### Frontend development (hot reload)
 
 With the stack running, iterate on the UI against the live backend:

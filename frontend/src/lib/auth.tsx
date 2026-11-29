@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { api, tokens, TokenPair, User } from "./api";
+import { api, SESSION_EXPIRED_EVENT, tokens, TokenPair, User } from "./api";
 
 interface AuthCtx {
   user: User | null;
@@ -27,7 +27,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  useEffect(() => { loadMe(); }, []);
+  useEffect(() => {
+    loadMe();
+    // Refresh token expired/revoked: drop the user so routes redirect to /login.
+    const onExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
 
   async function login(email: string, password: string) {
     const t = await api.post<TokenPair>("/auth/login", { email, password });

@@ -25,16 +25,56 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown, extraHeaders?: Record<string, string>): Promise<T> {
+// Fired when the session can't be recovered; AuthProvider listens and signs out.
+export const SESSION_EXPIRED_EVENT = "fein:session-expired";
+
+// Access tokens live 15 min. On a 401 we swap the refresh token for a new pair
+// once — shared across concurrent requests, since refresh tokens are rotated and
+// a second parallel refresh with the old token would be rejected.
+let refreshing: Promise<boolean> | null = null;
+
+function refreshTokens(): Promise<boolean> {
+  const refresh = tokens.refresh;
+  if (!refresh) return Promise.resolve(false);
+  refreshing ??= (async () => {
+    try {
+      const res = await fetch("/api/v1/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refresh }),
+      });
+      if (!res.ok) return false;
+      const t: TokenPair = await res.json();
+      tokens.set(t.access_token, t.refresh_token);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+// Endpoints where a 401 means "bad credentials", not "access token expired".
+const NO_REFRESH = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
+
+async function request<T>(method: string, path: string, body?: unknown, extraHeaders?: Record<string, string>, retried = false): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json", ...extraHeaders };
   if (tokens.access) headers["Authorization"] = `Bearer ${tokens.access}`;
 
-  const url = `/api/v1${path.startsWith("/") ? path : `/${path}`}`;
-  const res = await fetch(url, {
+  const p = path.startsWith("/") ? path : `/${path}`;
+  const res = await fetch(`/api/v1${p}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+
+  if (res.status === 401 && !retried && tokens.refresh && !NO_REFRESH.includes(p)) {
+    if (await refreshTokens()) return request<T>(method, path, body, extraHeaders, true);
+    tokens.clear();
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
 
   if (res.status === 204) return undefined as T;
 
