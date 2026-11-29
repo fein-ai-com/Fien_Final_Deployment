@@ -124,6 +124,8 @@ services:
       AI_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       AI_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/ai
       AI_JWT_SECRET: ${AI_JWT_SECRET:?missing AI_JWT_SECRET}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-gpt-5-mini}
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"

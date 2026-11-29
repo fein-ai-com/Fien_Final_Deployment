@@ -27,6 +27,12 @@ def make_token(*, user_id=None, roles=None) -> str:
     return jwt.encode(payload, _settings.jwt_secret, algorithm=_settings.jwt_algorithm)
 
 
+@pytest.fixture(autouse=True)
+def _no_real_llm(monkeypatch):
+    """Never call OpenAI from tests, even if OPENAI_API_KEY is set in the shell."""
+    monkeypatch.setattr(_settings, "openai_api_key", None)
+
+
 @pytest.fixture
 def auth_header():
     def _make(roles=None, user_id=None):

@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.34",
+    "httpx>=0.28",
     "pydantic[email]>=2.10",
     "pydantic-settings>=2.7",
     "sqlalchemy[asyncio]>=2.0.36",
@@ -34,4 +35,5 @@ ignore = ["S101", "S105"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
