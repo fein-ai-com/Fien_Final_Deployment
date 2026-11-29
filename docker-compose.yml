@@ -11,7 +11,10 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres-init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fein"]
+      # Check over TCP: on first start Postgres runs a socket-only temporary
+      # server while init.sh creates the databases, and a socket check would
+      # report "ready" too early (services then crash with connection refused).
+      test: ["CMD-SHELL", "pg_isready -U fein -h 127.0.0.1"]
       interval: 5s
       timeout: 3s
       retries: 15
