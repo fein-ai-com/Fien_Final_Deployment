@@ -11,7 +11,10 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:fein-ai-com/Fien_Final_Deployment:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": [
+            "repo:fein-ai-com@204351828/Fien_Final_Deployment@1510377123:ref:refs/heads/main",
+            "repo:fein-ai-com/Fien_Final_Deployment:ref:refs/heads/main"
+          ]
         }
       }
     }
