@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "EcrAuth", "Effect": "Allow", "Action": "ecr:GetAuthorizationToken", "Resource": "*"},
+    {"Sid": "EcrPushFeinRepos", "Effect": "Allow", "Action": [
+      "ecr:BatchCheckLayerAvailability", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload",
+      "ecr:PutImage", "ecr:UploadLayerPart", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer",
+      "ecr:DescribeRepositories", "ecr:DescribeImages", "ecr:ListImages"],
+     "Resource": "arn:aws:ecr:ap-south-1:842693856455:repository/fein/*"},
+    {"Sid": "FindServersAndTargets", "Effect": "Allow", "Action": [
+      "ec2:DescribeInstances", "elasticloadbalancing:DescribeTargetGroups",
+      "elasticloadbalancing:DescribeTargetHealth", "ssm:GetCommandInvocation", "ssm:ListCommandInvocations"],
+     "Resource": "*"},
+    {"Sid": "RotateTargets", "Effect": "Allow", "Action": [
+      "elasticloadbalancing:RegisterTargets", "elasticloadbalancing:DeregisterTargets"],
+     "Resource": "arn:aws:elasticloadbalancing:ap-south-1:842693856455:targetgroup/fien-web/*"},
+    {"Sid": "RunDeployOnFienServersOnly", "Effect": "Allow", "Action": "ssm:SendCommand",
+     "Resource": "arn:aws:ec2:ap-south-1:842693856455:instance/*",
+     "Condition": {"StringEquals": {"aws:ResourceTag/Project": "fien.si"}}},
+    {"Sid": "RunShellDocument", "Effect": "Allow", "Action": "ssm:SendCommand",
+     "Resource": "arn:aws:ssm:ap-south-1::document/AWS-RunShellScript"},
+    {"Sid": "DeployLogs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"],
+     "Resource": "arn:aws:logs:ap-south-1:842693856455:log-group:/fien/deploys:*"}
+  ]
+}
