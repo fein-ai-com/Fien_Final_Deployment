@@ -116,11 +116,48 @@ def build_gateway():
     from starlette.responses import FileResponse, JSONResponse, Response
     from starlette.routing import Route
 
+    import logging
+
+    import firewall
+
     routes = load_routes()
     dist = ROOT / "frontend" / "dist"
-    client = httpx.AsyncClient(timeout=60.0)
+    client = httpx.AsyncClient(timeout=150.0)  # local AI models can take ~2 minutes
+    fw = firewall.Firewall()
+    fw_log = logging.getLogger("gateway.firewall")
 
-    async def proxy(request: Request) -> Response:
+    async def guarded(request: Request) -> Response:
+        """Edge firewall (mirrors gateway/nginx.conf), then route the request."""
+        peer = request.client.host if request.client else ""
+        ip = firewall.client_ip(peer, request.headers.get("x-forwarded-for"))
+        raw = request.scope.get("raw_path") or request.url.path.encode()
+        if request.scope.get("query_string"):
+            raw += b"?" + request.scope["query_string"]
+        length = request.headers.get("content-length")
+        block = fw.check(
+            method=request.method,
+            path=request.url.path,
+            raw_target=raw.decode("latin-1"),
+            ip=ip,
+            user_agent=request.headers.get("user-agent", ""),
+            content_length=int(length) if length and length.isdigit() else None,
+        )
+        if block is None and request.method in ("POST", "PUT", "PATCH"):
+            # Chunked uploads carry no Content-Length: check the real size too.
+            if len(await request.body()) > firewall.MAX_BODY_BYTES:
+                block = firewall.Block(413, "chunked body too large")
+        if block is not None:
+            fw_log.warning("blocked %s %s from %s: %s", request.method, request.url.path, ip, block.reason)
+            response: Response = JSONResponse(block.body, status_code=block.status, headers=block.headers)
+        else:
+            response = await proxy(request, ip)
+        for name in firewall.HIDDEN_UPSTREAM_HEADERS:
+            if name in response.headers:
+                del response.headers[name]
+        response.headers.update(firewall.SECURITY_HEADERS)
+        return response
+
+    async def proxy(request: Request, ip: str) -> Response:
         path = request.url.path
         upstream = next((u for pat, u in routes if pat.search(path)), None)
 
@@ -146,7 +183,7 @@ def build_gateway():
         if request.url.query:
             url += f"?{request.url.query}"
         headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP_HEADERS}
-        headers["x-forwarded-for"] = request.client.host if request.client else ""
+        headers["x-forwarded-for"] = ip
         try:
             r = await client.request(
                 request.method, url, headers=headers, content=await request.body()
@@ -159,8 +196,12 @@ def build_gateway():
         out_headers = {k: v for k, v in r.headers.items() if k.lower() not in HOP_HEADERS}
         return Response(r.content, status_code=r.status_code, headers=out_headers)
 
-    methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
-    return Starlette(routes=[Route("/{path:path}", proxy, methods=methods)])
+    # Unused methods are listed too, so the firewall answers them (405) itself.
+    methods = sorted(firewall.ALLOWED_METHODS | {
+        "TRACE", "TRACK", "CONNECT", "DEBUG", "PROPFIND", "PROPPATCH", "MKCOL", "COPY",
+        "MOVE", "LOCK", "UNLOCK", "SEARCH",
+    })
+    return Starlette(routes=[Route("/{path:path}", guarded, methods=methods)])
 
 
 # --------------------------------------------------------------------------- #
@@ -236,7 +277,11 @@ def main() -> None:
         print(f"Gateway  http://localhost:{GATEWAY_PORT}  (routes from gateway/nginx.conf)")
         print("Frontend cd frontend && npm run dev  ->  http://localhost:3000")
         print("Seed     python infra/seed.py        (optional sample market/AI data)\n")
-        uvicorn.run(build_gateway(), host="127.0.0.1", port=GATEWAY_PORT, log_level="warning")
+        logging.basicConfig(format="%(levelname)s %(name)s: %(message)s")
+        uvicorn.run(
+            build_gateway(), host="127.0.0.1", port=GATEWAY_PORT, log_level="warning",
+            server_header=False,
+        )
     except KeyboardInterrupt:
         pass
     finally:

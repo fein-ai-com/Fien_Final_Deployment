@@ -15,9 +15,16 @@
 
 x-svc: &svc
   restart: unless-stopped
+  # Container logs go to CloudWatch Logs (group /fien/prod, one stream per
+  # container). The server's IAM role grants logs:CreateLogStream/PutLogEvents.
   logging:
-    driver: json-file
-    options: { max-size: "10m", max-file: "3" }
+    driver: awslogs
+    options:
+      awslogs-region: ${AWS_REGION:-ap-south-1}
+      awslogs-group: ${LOG_GROUP:-/fien/prod}
+      tag: "{{.Name}}"
+      mode: non-blocking
+      max-buffer-size: 4m
 
 services:
   identity:
@@ -27,10 +34,10 @@ services:
       IDENTITY_ENVIRONMENT: ${ENVIRONMENT:-staging}
       IDENTITY_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       IDENTITY_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/identity
-      IDENTITY_JWT_SECRET: ${IDENTITY_JWT_SECRET:?missing IDENTITY_JWT_SECRET}
+      IDENTITY_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   consent:
     <<: *svc
@@ -39,10 +46,10 @@ services:
       CONSENT_ENVIRONMENT: ${ENVIRONMENT:-staging}
       CONSENT_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CONSENT_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/consent
-      CONSENT_JWT_SECRET: ${CONSENT_JWT_SECRET:?missing CONSENT_JWT_SECRET}
+      CONSENT_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   onboarding:
     <<: *svc
@@ -51,10 +58,10 @@ services:
       ONBOARDING_ENVIRONMENT: ${ENVIRONMENT:-staging}
       ONBOARDING_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ONBOARDING_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/onboarding
-      ONBOARDING_JWT_SECRET: ${ONBOARDING_JWT_SECRET:?missing ONBOARDING_JWT_SECRET}
+      ONBOARDING_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   market:
     <<: *svc
@@ -63,10 +70,10 @@ services:
       MARKET_ENVIRONMENT: ${ENVIRONMENT:-staging}
       MARKET_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       MARKET_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/market
-      MARKET_JWT_SECRET: ${MARKET_JWT_SECRET:?missing MARKET_JWT_SECRET}
+      MARKET_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   demo:
     <<: *svc
@@ -75,10 +82,10 @@ services:
       DEMO_ENVIRONMENT: ${ENVIRONMENT:-staging}
       DEMO_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DEMO_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/demo
-      DEMO_JWT_SECRET: ${DEMO_JWT_SECRET:?missing DEMO_JWT_SECRET}
+      DEMO_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   trading:
     <<: *svc
@@ -87,10 +94,10 @@ services:
       TRADING_ENVIRONMENT: ${ENVIRONMENT:-staging}
       TRADING_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       TRADING_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/trading
-      TRADING_JWT_SECRET: ${TRADING_JWT_SECRET:?missing TRADING_JWT_SECRET}
+      TRADING_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   funds:
     <<: *svc
@@ -99,10 +106,10 @@ services:
       FUNDS_ENVIRONMENT: ${ENVIRONMENT:-staging}
       FUNDS_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       FUNDS_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/funds
-      FUNDS_JWT_SECRET: ${FUNDS_JWT_SECRET:?missing FUNDS_JWT_SECRET}
+      FUNDS_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   portfolio:
     <<: *svc
@@ -111,10 +118,10 @@ services:
       PORTFOLIO_ENVIRONMENT: ${ENVIRONMENT:-staging}
       PORTFOLIO_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       PORTFOLIO_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/portfolio
-      PORTFOLIO_JWT_SECRET: ${PORTFOLIO_JWT_SECRET:?missing PORTFOLIO_JWT_SECRET}
+      PORTFOLIO_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   ai:
     <<: *svc
@@ -123,12 +130,12 @@ services:
       AI_ENVIRONMENT: ${ENVIRONMENT:-staging}
       AI_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       AI_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/ai
-      AI_JWT_SECRET: ${AI_JWT_SECRET:?missing AI_JWT_SECRET}
+      AI_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-gpt-5-mini}
+      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-gpt-5.4-mini}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   health:
     <<: *svc
@@ -137,10 +144,10 @@ services:
       HEALTH_ENVIRONMENT: ${ENVIRONMENT:-staging}
       HEALTH_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       HEALTH_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/health
-      HEALTH_JWT_SECRET: ${HEALTH_JWT_SECRET:?missing HEALTH_JWT_SECRET}
+      HEALTH_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   brain:
     <<: *svc
@@ -149,10 +156,10 @@ services:
       BRAIN_ENVIRONMENT: ${ENVIRONMENT:-staging}
       BRAIN_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       BRAIN_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/brain
-      BRAIN_JWT_SECRET: ${BRAIN_JWT_SECRET:?missing BRAIN_JWT_SECRET}
+      BRAIN_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   admin:
     <<: *svc
@@ -161,10 +168,10 @@ services:
       ADMIN_ENVIRONMENT: ${ENVIRONMENT:-staging}
       ADMIN_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ADMIN_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/admin
-      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?missing ADMIN_JWT_SECRET}
+      ADMIN_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   broker:
     <<: *svc
@@ -173,14 +180,14 @@ services:
       BROKER_ENVIRONMENT: ${ENVIRONMENT:-staging}
       BROKER_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       BROKER_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/broker
-      BROKER_JWT_SECRET: ${BROKER_JWT_SECRET:?missing BROKER_JWT_SECRET}
+      BROKER_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
       # Zerodha Kite Connect (root .env). Without them, linking is disabled.
       KITE_API_KEY: ${KITE_API_KEY:-}
       KITE_API_SECRET: ${KITE_API_SECRET:-}
       BROKER_TOKEN_ENCRYPTION_KEY: ${BROKER_TOKEN_ENCRYPTION_KEY:?missing BROKER_TOKEN_ENCRYPTION_KEY}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   notifications:
     <<: *svc
@@ -189,10 +196,10 @@ services:
       NOTIFICATIONS_ENVIRONMENT: ${ENVIRONMENT:-staging}
       NOTIFICATIONS_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       NOTIFICATIONS_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/notifications
-      NOTIFICATIONS_JWT_SECRET: ${NOTIFICATIONS_JWT_SECRET:?missing NOTIFICATIONS_JWT_SECRET}
+      NOTIFICATIONS_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   profile:
     <<: *svc
@@ -201,10 +208,10 @@ services:
       PROFILE_ENVIRONMENT: ${ENVIRONMENT:-staging}
       PROFILE_LOG_LEVEL: ${LOG_LEVEL:-INFO}
       PROFILE_DATABASE_URL: postgresql+asyncpg://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT:-5432}/profile
-      PROFILE_JWT_SECRET: ${PROFILE_JWT_SECRET:?missing PROFILE_JWT_SECRET}
+      PROFILE_JWT_SECRET: ${JWT_SECRET:?missing JWT_SECRET}
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-2}"
 
   gateway:
     <<: *svc

@@ -133,7 +133,7 @@ services:
       AI_JWT_SECRET: dev-shared-jwt-secret-32-bytes-minimum-xx
       # Optional: set OPENAI_API_KEY in the root .env for LLM-written answers.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-gpt-5-mini}
+      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-gpt-5.4-mini}
     command: >
       sh -c "alembic upgrade head &&
              uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"

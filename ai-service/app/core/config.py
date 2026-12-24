@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("AI_OPENAI_API_KEY", "OPENAI_API_KEY")
     )
-    openai_model: str = "gpt-5-mini"
+    openai_model: str = "gpt-5.4-mini"
     openai_base_url: str = "https://api.openai.com/v1"
     openai_timeout_seconds: float = 45.0
 

@@ -96,7 +96,7 @@ cd frontend && npm install && npm run dev       # http://localhost:3000
 Use `infra/dev_local.py --reset` to wipe the local databases.
 
 **AI Assistant answers:** add `OPENAI_API_KEY=sk-...` to a root `.env` file
-(copy `.env.example`; optionally set `AI_OPENAI_MODEL`, default `gpt-5-mini`)
+(copy `.env.example`; optionally set `AI_OPENAI_MODEL`, default `gpt-5.4-mini`)
 and restart. Both `dev_local.py` and `docker compose` pick it up. Answers are
 then written by the model from the knowledge base and cite it. Without a key,
 or if the API call fails, the assistant replies with excerpts from the matching
@@ -144,6 +144,38 @@ Every service follows the same shape, established in `identity-service`:
 - **Tests**: endpoint tests on in-memory SQLite (aiosqlite) — no live DB needed
 - **Ops**: `/healthz`, `/readyz`, non-root Dockerfile, `docker-compose.yml`
   (Postgres + auto-migrate), `.env.example`
+
+## Edge firewall
+
+The gateway is the only public entry point, and it filters every request
+before any service sees it. The rules live in `gateway/nginx.conf` (Docker and
+production) and are mirrored in `infra/firewall.py` (local gateway). Change
+both together.
+
+| Rule | Behaviour |
+| --- | --- |
+| Rate limits, per client IP | Whole API 20/s (burst 40) · login and register 10/min (burst 5) · AI chat 6/min (burst 4) · orders, deposits and broker links 30/min (burst 10) · 50 open connections. Over the limit: `429 RATE_LIMITED` with `Retry-After` |
+| Attack signatures in the URL | Path traversal (plain and URL-encoded), null bytes, dotfiles (`.env`, `.git`), scanner targets (`wp-admin`, `phpmyadmin`, `*.php`), SQL injection, XSS and Log4Shell patterns → `403` |
+| Scanner tools | `sqlmap`, `nikto`, `nmap`, `nuclei` and similar user agents → `403` |
+| Admin and internal routes | `/api/v1/admin/*` and `/api/v1/notifications/dispatch` answer only private networks (VPN, VPC, localhost). Everyone else gets `404` |
+| Request limits | 1 MB body (`413`), 10 s to send headers and body (stops slow-client attacks), only `GET HEAD POST PUT PATCH DELETE OPTIONS` (`405`) |
+| Security headers | Strict Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy. The server version is hidden |
+
+The real client IP is read from `X-Forwarded-For` only when the request comes
+from a private network, such as the load balancer, so internet clients can't
+spoof it. JSON request bodies are not pattern-matched at the edge. Each service
+validates them against its schema, and all SQL is parameterised.
+
+The CSP allows the inline theme script in `frontend/index.html` by its hash. If
+you edit that script, update the hash in both firewall files; the check below
+prints the new value.
+
+Check a running gateway (sends real attacks, floods and normal traffic):
+
+```bash
+python infra/firewall_check.py                        # local gateway
+python infra/firewall_check.py http://127.0.0.1:8080  # Docker nginx
+```
 
 ## Run everything
 
