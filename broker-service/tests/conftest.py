@@ -43,6 +43,9 @@ class FakeKite:
         self.calls: list[tuple[str, str]] = []
         self.valid_tokens: set[str] = set()
         self.reject_login: str | None = None
+        self.orders: list[dict] = []          # forms received on POST /orders/regular
+        self.reject_order: tuple[str, str] | None = None  # (error_type, message)
+        self.fail_network = False             # simulate a dropped connection on order placement
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.calls.append((request.method, request.url.path))
@@ -66,6 +69,8 @@ class FakeKite:
         if request.method == "DELETE" and request.url.path == "/session/token":
             self.valid_tokens.discard(token)
             return httpx.Response(200, json={"status": "success", "data": True})
+        if request.url.path.startswith("/orders"):
+            return self._orders(request)
         data = {
             "/user/profile": {"user_id": "AB1234"},
             "/portfolio/holdings": [
@@ -76,6 +81,37 @@ class FakeKite:
                                          "utilised": {"debits": 4999.5}}},
         }[request.url.path]
         return httpx.Response(200, json={"status": "success", "data": data})
+
+    def _orders(self, request: httpx.Request) -> httpx.Response:
+        path, method = request.url.path, request.method
+        if method == "POST" and path == "/orders/regular":
+            if self.fail_network:
+                raise httpx.ReadTimeout("simulated timeout", request=request)
+            if self.reject_order:
+                etype, msg = self.reject_order
+                return httpx.Response(400, json={"status": "error", "error_type": etype, "message": msg})
+            form = dict(urllib.parse.parse_qsl(request.content.decode()))
+            order_id = str(250000000000000 + len(self.orders) + 1)
+            self.orders.append({**form, "order_id": order_id, "status": "OPEN"})
+            return httpx.Response(200, json={"status": "success", "data": {"order_id": order_id}})
+        if method == "GET" and path == "/orders":
+            book = [{
+                "order_id": o["order_id"], "exchange": o["exchange"], "tradingsymbol": o["tradingsymbol"],
+                "transaction_type": o["transaction_type"], "quantity": int(o["quantity"]), "filled_quantity": 0,
+                "order_type": o["order_type"], "product": o["product"], "price": float(o.get("price", 0)),
+                "average_price": 0, "status": o["status"], "status_message": None, "variety": "regular",
+                "order_timestamp": f"2026-12-25 10:00:{i:02d}",
+            } for i, o in enumerate(self.orders)]
+            return httpx.Response(200, json={"status": "success", "data": book})
+        if method == "DELETE" and path.startswith("/orders/regular/"):
+            oid = path.rsplit("/", 1)[1]
+            for o in self.orders:
+                if o["order_id"] == oid and o["status"] == "OPEN":
+                    o["status"] = "CANCELLED"
+                    return httpx.Response(200, json={"status": "success", "data": {"order_id": oid}})
+            return httpx.Response(400, json={"status": "error", "error_type": "InputException",
+                                             "message": "Order cannot be cancelled as it is being processed."})
+        return httpx.Response(404, json={"status": "error", "error_type": "GeneralException", "message": "not found"})
 
 
 @pytest.fixture(autouse=True)

@@ -112,3 +112,6 @@ export interface BrokerHealth { status: string; healthy: boolean; detail: string
 export interface Notification { id: string; channel: string; category: string; title: string; body: string; read_at: string | null; created_at: string; }
 export interface Goal { name: string; target_amount: number; horizon_months: number; }
 export interface Profile { user_id: string; display_name: string | null; risk_profile: string; base_currency: string; goals: Goal[]; communication_prefs: { email: boolean; push: boolean; marketing: boolean }; }
+export interface LiveOrderTicket { exchange: "NSE" | "BSE"; symbol: string; side: "BUY" | "SELL"; quantity: number; order_type: "MARKET" | "LIMIT"; price?: number; }
+export interface LiveOrderResult { id: string; status: "pending" | "placed" | "rejected" | "unknown"; broker_order_id: string | null; message: string | null; symbol: string; side: string; quantity: number; }
+export interface BrokerOrder { order_id: string; exchange: string | null; symbol: string | null; side: string | null; quantity: number; filled_quantity: number; order_type: string | null; product: string | null; price: number; average_price: number; status: string | null; status_message: string | null; placed_at: string | null; cancellable: boolean; }

@@ -62,7 +62,7 @@ ZONES = [
     Zone("api", re.compile(r"^/api/"), 20.0, 40),
     Zone("auth", re.compile(r"^/api/v1/auth/(login|register)$"), 10 / 60, 5),
     Zone("ai", re.compile(r"^/api/v1/ai/chat$"), 6 / 60, 4),
-    Zone("money", re.compile(r"^/api/v1/(trading/orders|funds/deposits|broker/link)"), 30 / 60, 10),
+    Zone("money", re.compile(r"^/api/v1/(trading/orders|funds/deposits|broker/link|broker/orders)"), 30 / 60, 10),
 ]
 
 CSP = (

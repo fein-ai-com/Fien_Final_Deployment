@@ -193,6 +193,24 @@ cd <service> && python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]" && pytest -q && ruff check .
 ```
 
+## Live trading on Zerodha
+
+With a linked Zerodha account, **Trade → Zerodha (live)** places **real** delivery (CNC)
+orders on NSE/BSE, market or limit (broker-service `POST /api/v1/broker/orders`). Today's
+order book and cancelling open orders use `GET /api/v1/broker/orders` and
+`DELETE /api/v1/broker/orders/{id}`.
+
+- Every order is confirmed in the UI and carries an `Idempotency-Key`; each request is
+  recorded in `broker_order_requests` *before* it is sent, so a retry never places it twice.
+  If the connection drops mid-send the request is marked `unknown` and is never resent:
+  the user is told to check the order book.
+- Market orders are sent with `market_protection=-1`; Kite rejects API market orders without it.
+- **Static IP:** since 1 April 2026 Zerodha accepts API orders only from IPs registered on
+  the Kite developer account (max two). Production sends from its NAT addresses
+  `13.200.165.150` and `65.2.229.43`; keep both registered, or every order is rejected.
+- Offering live trading to the public through one Kite app may need Zerodha's approval
+  under SEBI's retail algo framework; confirm with Zerodha before opening it to users.
+
 ## Prototype boundaries (intentional next steps)
 
 - **Auth**: shared HS256 secret → move to asymmetric JWT / JWKS for real

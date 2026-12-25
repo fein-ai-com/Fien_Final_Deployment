@@ -13,11 +13,13 @@ import uuid
 
 from fastapi import status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import crypto
 from app.core.errors import AppError, BadRequest
-from app.models.broker import BrokerConnection, ConnectionStatus
+from app.schemas.broker import BrokerOrderIn
+from app.models.broker import BrokerConnection, BrokerOrderRequest, ConnectionStatus, OrderRequestStatus
 from app.services import kite
 
 logger = logging.getLogger("broker.audit")
@@ -43,6 +45,16 @@ def _session_expired() -> AppError:
 
 def _upstream(exc: kite.KiteError) -> AppError:
     return AppError(code="BROKER_UPSTREAM_ERROR", message=exc.message, http_status=status.HTTP_502_BAD_GATEWAY)
+
+
+# Kite statuses in which an order can still be cancelled.
+CANCELLABLE = {"OPEN", "TRIGGER PENDING", "AMO REQ RECEIVED", "OPEN PENDING",
+               "VALIDATION PENDING", "PUT ORDER REQ RECEIVED", "MODIFY PENDING"}
+
+
+def _rejected(message: str) -> AppError:
+    return AppError(code="BROKER_ORDER_REJECTED", message=message,
+                    http_status=422)
 
 
 def _aware(ts: dt.datetime | None) -> dt.datetime | None:
@@ -207,3 +219,120 @@ class BrokerService:
             "net": eq.get("net", 0),
             "used_margin": (eq.get("utilised") or {}).get("debits", 0),
         }
+
+    # ---- live orders (delivery equity) ---------------------------------------
+
+    async def _order_request(self, user_id: uuid.UUID, key: str) -> BrokerOrderRequest | None:
+        return (
+            await self._db.execute(
+                select(BrokerOrderRequest).where(
+                    BrokerOrderRequest.user_id == user_id, BrokerOrderRequest.idempotency_key == key
+                )
+            )
+        ).scalar_one_or_none()
+
+    async def place_order(self, user_id: uuid.UUID, *, idempotency_key: str, ticket: BrokerOrderIn) -> BrokerOrderRequest:
+        """Send one real order to Zerodha, at most once per idempotency key."""
+        if not kite.is_configured():
+            raise _not_configured()
+        existing = await self._order_request(user_id, idempotency_key)
+        if existing is not None:
+            return existing  # a retry or double click: never send it twice
+
+        conn = await self.get_or_create(user_id)
+        token = await self._active_token(conn)
+
+        req = BrokerOrderRequest(
+            user_id=user_id, idempotency_key=idempotency_key, broker=conn.broker,
+            account_id=conn.external_account_id, exchange=ticket.exchange, symbol=ticket.symbol,
+            side=ticket.side, quantity=ticket.quantity, order_type=ticket.order_type,
+            price=ticket.price, product="CNC", status=OrderRequestStatus.pending,
+        )
+        self._db.add(req)
+        try:
+            await self._db.commit()  # recorded before anything is sent
+        except IntegrityError:
+            await self._db.rollback()  # the same key raced in from another request
+            existing = await self._order_request(user_id, idempotency_key)
+            if existing is None:
+                raise
+            return existing
+
+        try:
+            order_id = await kite.place_order(
+                token, exchange=ticket.exchange, tradingsymbol=ticket.symbol,
+                transaction_type=ticket.side, quantity=ticket.quantity,
+                order_type=ticket.order_type, price=ticket.price,
+            )
+        except kite.KiteError as exc:
+            if exc.session_expired:
+                req.status, req.message = OrderRequestStatus.rejected, "Zerodha session expired."
+                self._expire(conn)
+                await self._db.commit()
+                raise _session_expired() from None
+            if exc.error_type == "NetworkError" or (exc.status or 0) >= 500:
+                # Zerodha may or may not have received it; don't guess and never resend.
+                req.status = OrderRequestStatus.unknown
+                req.message = "We couldn't confirm this order with Zerodha. Check your order book before trying again."
+                await self._db.commit()
+                logger.warning("broker.order_unconfirmed", extra={"user_id": str(user_id), "request_id": str(req.id)})
+                raise AppError(code="BROKER_ORDER_UNCONFIRMED", message=req.message,
+                               http_status=status.HTTP_502_BAD_GATEWAY) from None
+            req.status, req.message = OrderRequestStatus.rejected, exc.message[:300]
+            await self._db.commit()
+            logger.info("broker.order_rejected", extra={"user_id": str(user_id), "request_id": str(req.id),
+                                                        "reason": exc.message[:200]})
+            raise _rejected(exc.message) from None
+
+        req.status, req.broker_order_id = OrderRequestStatus.placed, order_id
+        req.message = "Order sent to Zerodha."
+        await self._db.commit()
+        logger.info("broker.order_placed", extra={
+            "user_id": str(user_id), "request_id": str(req.id), "broker_order_id": order_id,
+            "symbol": ticket.symbol, "exchange": ticket.exchange, "side": ticket.side,
+            "quantity": ticket.quantity, "order_type": ticket.order_type,
+        })
+        return req
+
+    async def list_orders(self, user_id: uuid.UUID) -> list[dict]:
+        conn = await self.get_or_create(user_id)
+        token = await self._active_token(conn)
+        rows = await self._call(conn, kite.orders, token)
+        out = [
+            {
+                "order_id": str(o.get("order_id")),
+                "exchange": o.get("exchange"),
+                "symbol": o.get("tradingsymbol"),
+                "side": o.get("transaction_type"),
+                "quantity": o.get("quantity") or 0,
+                "filled_quantity": o.get("filled_quantity") or 0,
+                "order_type": o.get("order_type"),
+                "product": o.get("product"),
+                "price": o.get("price") or 0,
+                "average_price": o.get("average_price") or 0,
+                "status": o.get("status"),
+                "status_message": o.get("status_message"),
+                "placed_at": o.get("order_timestamp"),
+                "cancellable": (o.get("status") or "") in CANCELLABLE and o.get("variety", "regular") in ("regular", "amo"),
+            }
+            for o in rows
+        ]
+        return sorted(out, key=lambda o: o["placed_at"] or "", reverse=True)
+
+    async def cancel_order(self, user_id: uuid.UUID, order_id: str) -> dict:
+        if not order_id.isdigit() or len(order_id) > 30:
+            raise BadRequest("BROKER_ORDER_ID_INVALID", "That isn't a valid Zerodha order id.")
+        conn = await self.get_or_create(user_id)
+        token = await self._active_token(conn)
+        try:
+            await kite.cancel_order(token, order_id)
+        except kite.KiteError as exc:
+            if exc.session_expired:
+                self._expire(conn)
+                await self._db.commit()
+                raise _session_expired() from None
+            if exc.error_type == "NetworkError" or (exc.status or 0) >= 500:
+                raise _upstream(exc) from None
+            raise _rejected(exc.message) from None
+        logger.info("broker.order_cancelled", extra={"user_id": str(user_id), "broker_order_id": order_id})
+        return {"order_id": order_id, "status": "cancel_requested"}

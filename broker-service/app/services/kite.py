@@ -114,3 +114,52 @@ async def invalidate(access_token: str) -> None:
     s = get_settings()
     await _request("DELETE", "/session/token", access_token=access_token,
                    params={"api_key": s.kite_api_key or "", "access_token": access_token})
+
+
+# ---- Orders ---------------------------------------------------------------
+# https://kite.trade/docs/connect/v3/orders/
+# Order placement is accepted only from the static IPs registered on the Kite
+# developer account (SEBI retail algo rules, in force since 1 April 2026).
+
+ORDER_TAG = "fiensi"  # shows in the Kite order book; max 20 alphanumeric chars
+
+
+async def place_order(
+    access_token: str,
+    *,
+    exchange: str,
+    tradingsymbol: str,
+    transaction_type: str,
+    quantity: int,
+    order_type: str,
+    price: float | None = None,
+    product: str = "CNC",
+) -> str:
+    """Place a regular day order; returns Kite's order_id."""
+    data = {
+        "exchange": exchange,
+        "tradingsymbol": tradingsymbol,
+        "transaction_type": transaction_type,
+        "quantity": str(quantity),
+        "order_type": order_type,
+        "product": product,
+        "validity": "DAY",
+        "tag": ORDER_TAG,
+    }
+    if order_type == "LIMIT":
+        data["price"] = f"{price:.2f}"
+    else:
+        # Kite rejects API market orders without market protection; -1 = Kite's default.
+        data["market_protection"] = "-1"
+    result = await _request("POST", "/orders/regular", access_token=access_token, data=data)
+    return str((result or {}).get("order_id", ""))
+
+
+async def orders(access_token: str) -> list[dict[str, Any]]:
+    """Today's orders for the account (Kite clears the order book daily)."""
+    return await _request("GET", "/orders", access_token=access_token) or []
+
+
+async def cancel_order(access_token: str, order_id: str) -> str:
+    result = await _request("DELETE", f"/orders/regular/{order_id}", access_token=access_token)
+    return str((result or {}).get("order_id", order_id))

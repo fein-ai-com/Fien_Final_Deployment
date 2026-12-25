@@ -1,12 +1,18 @@
 """Broker connection routes."""
 from __future__ import annotations
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Header, status
 
 from app.api.deps import CurrentUserDep, DbSession
+from app.core.errors import BadRequest
 from app.schemas.broker import (
     BrokerFundsOut,
     BrokerHoldingOut,
+    BrokerOrderIn,
+    BrokerOrderOut,
+    BrokerOrderRequestOut,
     ConnectionOut,
     HealthOut,
     LinkCallbackIn,
@@ -59,3 +65,29 @@ async def broker_holdings(current: CurrentUserDep, db: DbSession) -> list[Broker
 async def broker_funds(current: CurrentUserDep, db: DbSession) -> BrokerFundsOut:
     """Live equity funds (cash, net, used margin) from the linked Zerodha account."""
     return BrokerFundsOut.model_validate(await _svc(db).funds(current.id))
+
+
+@router.post("/orders", response_model=BrokerOrderRequestOut, status_code=status.HTTP_201_CREATED)
+async def place_order(
+    body: BrokerOrderIn,
+    current: CurrentUserDep,
+    db: DbSession,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
+) -> BrokerOrderRequestOut:
+    """Place a REAL delivery (CNC) order in the linked Zerodha account."""
+    if not idempotency_key or len(idempotency_key) > 80:
+        raise BadRequest("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key header (max 80 chars) is required.")
+    req = await _svc(db).place_order(current.id, idempotency_key=idempotency_key, ticket=body)
+    return BrokerOrderRequestOut.model_validate(req)
+
+
+@router.get("/orders", response_model=list[BrokerOrderOut])
+async def list_orders(current: CurrentUserDep, db: DbSession) -> list[BrokerOrderOut]:
+    """Today's order book from the linked Zerodha account, newest first."""
+    return [BrokerOrderOut.model_validate(o) for o in await _svc(db).list_orders(current.id)]
+
+
+@router.delete("/orders/{order_id}")
+async def cancel_order(order_id: str, current: CurrentUserDep, db: DbSession) -> dict:
+    """Ask Zerodha to cancel an open order."""
+    return await _svc(db).cancel_order(current.id, order_id)

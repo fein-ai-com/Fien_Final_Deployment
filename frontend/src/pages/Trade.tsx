@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { api, DemoAccount, Holding } from "../lib/api";
+import { useSearchParams } from "react-router-dom";
+import { api, BrokerConnection, DemoAccount, Holding } from "../lib/api";
+import LiveTrade from "./LiveTrade";
 import { Button, Card, Empty, Input, Label, PageHeader, inr } from "../components/ui";
 
-export default function Trade() {
+function DemoTrade() {
   const [account, setAccount] = useState<DemoAccount | null>(null);
   const [holdings, setHoldings] = useState<Holding[]>([]);
   const [symbol, setSymbol] = useState("TCS");
@@ -150,6 +152,56 @@ export default function Trade() {
           )}
         </Card>
       </div>
+    </div>
+  );
+}
+
+// Demo trading is always available. With an active Zerodha connection, a switch
+// offers live trading in the linked account (?mode=live keeps it on reload).
+export default function Trade() {
+  const [params, setParams] = useSearchParams();
+  const [broker, setBroker] = useState<BrokerConnection | null>(null);
+
+  useEffect(() => {
+    api.get<BrokerConnection>("/broker/me").then(setBroker).catch(() => setBroker(null));
+  }, []);
+
+  const linked = broker?.status === "active";
+  const live = linked && params.get("mode") === "live";
+
+  const setMode = (m: "demo" | "live") => setParams(m === "live" ? { mode: "live" } : {}, { replace: true });
+
+  return (
+    <div className="space-y-6">
+      {linked && (
+        <div className="flex w-fit rounded-[3px] border border-line-strong text-sm" role="tablist" aria-label="Trading mode">
+          {(["demo", "live"] as const).map((m, i) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={(m === "live") === live}
+              onClick={() => setMode(m)}
+              className={`px-4 py-2 transition-colors ${i > 0 ? "border-l border-line-strong" : ""} ${
+                (m === "live") === live ? "bg-brand-tint text-brand" : "text-muted hover:text-ink"
+              }`}
+            >
+              {m === "demo" ? "Demo" : "Zerodha (live)"}
+            </button>
+          ))}
+        </div>
+      )}
+      {live && broker ? (
+        <>
+          <PageHeader
+            title="Trade on Zerodha"
+            subtitle={`Real delivery orders in your Zerodha account ${broker.external_account_id ?? ""}. Real money.`}
+          />
+          <LiveTrade connection={broker} />
+        </>
+      ) : (
+        <DemoTrade />
+      )}
     </div>
   );
 }
