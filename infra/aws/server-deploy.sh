@@ -26,6 +26,7 @@ umask 077
   echo "LOG_LEVEL=INFO"
   echo "AWS_REGION=${REGION}"
   echo "LOG_GROUP=/fien/prod"
+  echo "SERVER_NAME=$(hostname)"
   echo "UVICORN_WORKERS=1"
   echo "PGHOST=${PGHOST}"
   echo "PGPORT=5432"

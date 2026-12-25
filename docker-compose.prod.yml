@@ -22,7 +22,7 @@ x-svc: &svc
     options:
       awslogs-region: ${AWS_REGION:-ap-south-1}
       awslogs-group: ${LOG_GROUP:-/fien/prod}
-      tag: "{{.Name}}"
+      tag: "${SERVER_NAME:-app}/{{.Name}}"
       mode: non-blocking
       max-buffer-size: 4m
 
